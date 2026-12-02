@@ -99,18 +99,11 @@ export default function Checkout() {
         body: JSON.stringify(payload),
       });
 
-      let orderData: any;
-      if (r.ok) {
-        orderData = await r.json();
-      } else {
-        // Fallback local order number if backend API is temporarily offline
-        const randId = Math.random().toString(36).substring(2, 10).toUpperCase();
-        orderData = {
-          order_number: `SSH-${randId}`,
-          subtotal: s.total,
-          customer_name: form.customer_name,
-        };
+      if (!r.ok) {
+        throw new Error(`Order request failed with status ${r.status}`);
       }
+
+      const orderData = await r.json();
 
       // Format WhatsApp message with full details including product units & quantity
       const itemLines = s.cart
