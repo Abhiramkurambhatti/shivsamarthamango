@@ -2,85 +2,42 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ShoppingBag, Sparkles, ShieldCheck, HeartHandshake, Truck, MapPin } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { useStore } from "./StoreProvider";
 import { WHATSAPP_NUMBER } from "@/lib/config";
 
-interface PetiOption {
-  id: string;
+export interface PetiOption {
+  id: number;
   nameMr: string;
   nameEn: string;
-  count: number;
   weight: string;
+  weightKg: number;
+  grade: string;
   price: number;
   originalPrice: number;
-  tagMr?: string;
-  tagEn?: string;
-  popular?: boolean;
   boxTypeMr: string;
   boxTypeEn: string;
-  saving?: number;
+  popular: boolean;
 }
 
-const PETI_OPTIONS: PetiOption[] = [
-  {
-    id: "1-dozen",
-    nameMr: "१ डझन पेटी (१२ आंबे)",
-    nameEn: "1 Dozen Peti (12 Mangoes)",
-    count: 12,
-    weight: "~3.2 - 3.5 किलो",
-    price: 2400,
-    originalPrice: 2600,
-    boxTypeMr: "इको-फ्रेंडली व्हेंटिलेटेड बॉक्स",
-    boxTypeEn: "Eco-Friendly Ventilated Box",
-    saving: 200,
-  },
-  {
-    id: "2-dozen",
-    nameMr: "२ डझन फॅमिली पेटी (२४ आंबे)",
-    nameEn: "2 Dozen Family Peti (24 Mangoes)",
-    count: 24,
-    weight: "~6.5 - 7.0 किलो",
-    price: 4600,
-    originalPrice: 5200,
-    popular: true,
-    tagMr: "सर्वाधिक पसंती · ₹६०० बचत",
-    tagEn: "Most Popular · Save ₹600",
-    boxTypeMr: "पारंपरिक कोकणी आडी पेटी",
-    boxTypeEn: "Traditional Konkan Straw Peti",
-    saving: 600,
-  },
-  {
-    id: "4-dozen",
-    nameMr: "४ डझन उत्सव लाकडी पेटी (४८ आंबे)",
-    nameEn: "4 Dozen Wooden Peti (48 Mangoes)",
-    count: 48,
-    weight: "~13 - 14 किलो",
-    price: 8800,
-    originalPrice: 10400,
-    tagMr: "मोठे कुटुंब व गिफ्ट · ₹१६०० बचत",
-    tagEn: "Joint Family & Gift · Save ₹1600",
-    boxTypeMr: "पारंपरिक लाकडी खोका / हेवी पेटी",
-    boxTypeEn: "Heritage Wooden Crate Peti",
-    saving: 1600,
-  },
-];
-
-export default function PetiCustomizer() {
-  const [selected, setSelected] = useState<PetiOption>(PETI_OPTIONS[1]);
+export default function PetiCustomizer({ packs, delivery }: { packs: PetiOption[]; delivery?: React.ReactNode }) {
+  const [selectedId, setSelectedId] = useState(packs.find(pack => pack.popular)?.id);
+  const selected = packs.find(pack => pack.id === selectedId) || packs[0];
   const [added, setAdded] = useState(false);
   const s = useStore();
   const isMr = s.lang === "mr";
 
+  if (!selected) return <>{delivery}</>;
+
   const handleAddToCart = () => {
     s.add({
-      id: selected.id === "1-dozen" ? 1 : selected.id === "2-dozen" ? 102 : 104,
+      id: -selected.id,
       name: isMr ? `देवगड हापूस - ${selected.nameMr}` : `Devgad Alphonso - ${selected.nameEn}`,
       name_mr: `देवगड हापूस - ${selected.nameMr}`,
       price: selected.price,
-      weight_kg: selected.id === "1-dozen" ? 3.5 : selected.id === "2-dozen" ? 7 : 14,
+      weight_kg: selected.weightKg,
       image_url: "/images/devgad-hapus.jpg",
-    });
+    }, "peti", selected.price, isMr ? selected.nameMr : selected.nameEn);
     setAdded(true);
     setTimeout(() => setAdded(false), 2400);
   };
@@ -97,7 +54,7 @@ export default function PetiCustomizer() {
         background: "radial-gradient(ellipse at top, #1c3629 0%, #102118 60%, #0a150f 100%)",
         color: "#f8f3ea",
         borderRadius: 24,
-        padding: "44px 32px",
+        padding: "clamp(28px, 4vw, 44px) clamp(12px, 2.5vw, 32px)",
         boxShadow: "0 20px 60px rgba(0,0,0,0.35)",
         border: "1.5px solid rgba(200, 154, 75, 0.3)",
         position: "relative",
@@ -117,25 +74,6 @@ export default function PetiCustomizer() {
       />
 
       <div style={{ textAlign: "center", maxWidth: 780, margin: "0 auto 36px" }}>
-        <div
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            background: "rgba(200, 154, 75, 0.15)",
-            border: "1px solid rgba(200, 154, 75, 0.35)",
-            color: "#ecd599",
-            borderRadius: 99,
-            padding: "5px 14px",
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            marginBottom: 12,
-          }}
-        >
-          <Sparkles size={14} /> {isMr ? "आपली पेटी निवडा · बागेतून थेट डिलिव्हरी" : "Choose Your Peti · Orchard Fresh Dispatch"}
-        </div>
         <h2
           style={{
             fontFamily: "'Playfair Display', serif",
@@ -145,22 +83,31 @@ export default function PetiCustomizer() {
             letterSpacing: "-0.01em",
           }}
         >
-          {isMr ? "अस्सल देवगड हापूस — कुटुंब व भेट पेटी निवडा" : "Authentic Devgad Alphonso — Select Your Peti"}
+          {isMr ? "तुमची हापूस पेटी निवडा" : "Choose your Hapus peti"}
         </h2>
         <p style={{ color: "rgba(255,255,255,0.78)", fontSize: 15, margin: 0, lineHeight: 1.6 }}>
           {isMr
-            ? "प्रत्येक आंबा देवगड नारिंग्रे येथील २० एकर बागेत हाताने तोडून, नैसर्गिक गवताच्या आडीत पिकवून, GI-Tag शिक्क्यासह सुरक्षित पॅक केला जातो."
-            : "Hand-harvested at peak maturity from our 20-acre coastal orchard in Naringre, Devgad. Ripened naturally in organic rice straw."}
+            ? "नारिंग्रेच्या बागेतून थेट तुमच्याकडे. आंब्यांची संख्या, वजन आणि किंमत पाहून पेटी निवडा."
+            : "Direct from our Naringre orchard. Compare the mango count, weight and price to choose your box."}
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
-        {PETI_OPTIONS.map((opt) => {
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 20 }}>
+        {packs.map((opt) => {
           const isSelected = selected.id === opt.id;
           return (
             <div
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              onKeyDown={event => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedId(opt.id);
+                }
+              }}
               key={opt.id}
-              onClick={() => setSelected(opt)}
+              onClick={() => setSelectedId(opt.id)}
               style={{
                 borderRadius: 18,
                 padding: "24px 20px",
@@ -192,7 +139,7 @@ export default function PetiCustomizer() {
                     boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
                   }}
                 >
-                  ★ {isMr ? opt.tagMr : opt.tagEn}
+                  ★ {isMr ? "सर्वाधिक पसंती" : "Most popular"}
                 </div>
               )}
 
@@ -223,41 +170,24 @@ export default function PetiCustomizer() {
                   {isMr ? opt.nameMr : opt.nameEn}
                 </h3>
                 <p style={{ margin: "0 0 16px", fontSize: 13, color: "rgba(255,255,255,0.65)" }}>
-                  {isMr ? `अंदाजे वजन: ${opt.weight}` : `Approx Weight: ${opt.weight}`} · Grade A+ (250g+)
+                  {isMr ? `अंदाजे वजन: ${opt.weight}` : `Approx Weight: ${opt.weight}`} · {opt.grade}
                 </p>
 
                 <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 16 }}>
                   <span style={{ fontSize: 28, fontWeight: 800, color: "#ecd599", fontFamily: "'Playfair Display', serif" }}>
                     ₹{opt.price.toLocaleString("en-IN")}
                   </span>
-                  <span style={{ fontSize: 15, textDecoration: "line-through", color: "rgba(255,255,255,0.4)" }}>
+                  {opt.originalPrice > opt.price && <span style={{ fontSize: 15, textDecoration: "line-through", color: "rgba(255,255,255,0.4)" }}>
                     ₹{opt.originalPrice.toLocaleString("en-IN")}
-                  </span>
-                  {opt.saving && (
+                  </span>}
+                  {opt.originalPrice > opt.price && (
                     <span style={{ fontSize: 12, color: "#4ade80", fontWeight: 700 }}>
-                      {isMr ? `(₹${opt.saving} सूट)` : `(Save ₹${opt.saving})`}
+                      {isMr ? `(₹${opt.originalPrice - opt.price} सूट)` : `(Save ₹${opt.originalPrice - opt.price})`}
                     </span>
                   )}
                 </div>
 
-                <ul style={{ listStyle: "none", padding: 0, margin: "0 0 20px", fontSize: 13, lineHeight: 1.8, color: "rgba(255,255,255,0.85)" }}>
-                  <li style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <ShieldCheck size={14} color="#ecd599" />
-                    <span>{isMr ? "१००% GI-Tag प्रमाणित देवगड हापूस" : "100% GI-Tag Certified Devgad Hapus"}</span>
-                  </li>
-                  <li style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Check size={14} color="#4ade80" />
-                    <span>{isMr ? "पारंपरिक गवताच्या आडीत नैसर्गिक पिकवण" : "Rice straw (Aadi) naturally ripened"}</span>
-                  </li>
-                  <li style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Check size={14} color="#4ade80" />
-                    <span>{isMr ? "शून्य कार्बाईड · रासायनिक अवशेषमुक्त" : "Zero Carbide · Chemical Free"}</span>
-                  </li>
-                  <li style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Truck size={14} color="#ecd599" />
-                    <span>{isMr ? "थेट नारिंग्रे बागेतून एक्सप्रेस डिलिव्हरी" : "Direct Naringre Orchard Dispatch"}</span>
-                  </li>
-                </ul>
+
               </div>
 
               <div style={{ paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
@@ -272,11 +202,12 @@ export default function PetiCustomizer() {
         })}
       </div>
 
+      <div className={delivery ? "packing-checkout" : undefined}>
       {/* Action Bar */}
       <div
         style={{
-          marginTop: 32,
-          padding: "20px 24px",
+          marginTop: delivery ? 0 : 32,
+          padding: "clamp(14px, 2vw, 24px)",
           background: "rgba(0,0,0,0.35)",
           borderRadius: 18,
           border: "1px solid rgba(200, 154, 75, 0.25)",
@@ -344,6 +275,8 @@ export default function PetiCustomizer() {
             <span>{isMr ? "१-क्लिक व्हॉट्सॲप ऑर्डर" : "1-Click WhatsApp Order"}</span>
           </a>
         </div>
+      </div>
+      {delivery}
       </div>
     </div>
   );

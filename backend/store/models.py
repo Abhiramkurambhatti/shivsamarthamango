@@ -15,8 +15,8 @@ class Product(models.Model):
     stock_quantity = models.PositiveIntegerField(default=0)
     image_url = models.CharField(max_length=500, blank=True)
     images = models.JSONField(default=list, blank=True, help_text='List of photo URLs for gallery slider')
-    available_units = models.JSONField(default=list, blank=True, help_text='List of allowed units, e.g. ["box","dozen","kg","500g","250g"]')
-    unit_prices = models.JSONField(default=dict, blank=True, help_text='Per-unit pricing, e.g. {"dozen": 2400, "500g": 600}')
+    available_units = models.JSONField(default=list, blank=True, help_text='List of allowed units, e.g. ["box","dozen","kg","500g","grams"]')
+    unit_prices = models.JSONField(default=dict, blank=True, help_text='Per-unit pricing, e.g. {"dozen": 2400, "grams": 600}')
     is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -42,7 +42,7 @@ class Order(models.Model):
         ("new", "New"), ("confirmed", "Confirmed"), ("processing", "Processing"),
         ("shipped", "Shipped"), ("completed", "Completed"), ("cancelled", "Cancelled"),
     ]
-    PAYMENT_CHOICES = [("whatsapp", "WhatsApp"), ("gateway", "Online gateway")]
+    PAYMENT_CHOICES = [("whatsapp", "WhatsApp")]
     order_number = models.CharField(max_length=24, unique=True, blank=True)
     customer_name = models.CharField(max_length=160)
     phone = models.CharField(max_length=20)
@@ -52,7 +52,7 @@ class Order(models.Model):
     pincode = models.CharField(max_length=10)
     items = models.JSONField(default=list)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
-    payment_method = models.CharField(max_length=20, choices=PAYMENT_CHOICES)
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default="whatsapp")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new")
     notes = models.TextField(blank=True)
     courier_name = models.CharField(max_length=100, blank=True)
@@ -88,3 +88,50 @@ class Enquiry(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class PetiPack(models.Model):
+    nameEn = models.CharField("English name", max_length=160)
+    nameMr = models.CharField("Marathi name", max_length=160)
+    price = models.PositiveIntegerField("Selling price (₹)")
+    weightKg = models.FloatField("Packed weight (kg)", default=3.5)
+    originalPrice = models.PositiveIntegerField("Original price (₹)")
+    weight = models.CharField("Weight range", max_length=60)
+    boxTypeEn = models.CharField("English packaging label", max_length=160)
+    boxTypeMr = models.CharField("Marathi packaging label", max_length=160)
+    grade = models.CharField(max_length=80, default="Grade A+ (250g+)")
+    popular = models.BooleanField(default=False)
+    active = models.BooleanField(default=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.nameEn
+
+
+class HapusGuideEntry(models.Model):
+    title_en = models.CharField(max_length=160)
+    title_mr = models.CharField(max_length=160)
+    body_en = models.TextField()
+    body_mr = models.TextField()
+    image = models.CharField("Image path or URL", max_length=500)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.title_en
+
+
+class DeliveryPin(models.Model):
+    from django.core.validators import RegexValidator
+    pincode = models.CharField(max_length=6, unique=True, validators=[
+        RegexValidator(r"^[1-9][0-9]{5}$", "Enter a six-digit Indian PIN code.")
+    ])
+    available = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.pincode

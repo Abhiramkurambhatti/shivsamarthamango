@@ -34,7 +34,7 @@ export default function Cart() {
             </Link>
           </div>
         ) : (
-          <>
+          <div className="cart-review"><div>
             {s.cart.map((i) => (
               <div className="cartrow" key={i.cartKey || i.id}>
                 <div>
@@ -60,9 +60,9 @@ export default function Cart() {
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <button className="iconbtn" onClick={() => s.change(i.cartKey || i.id, i.qty - 1)}>−</button>
+                  <button className="iconbtn" aria-label={(isMr ? "संख्या कमी करा" : "Decrease quantity") + " · " + i.name} onClick={() => s.change(i.cartKey || i.id, i.qty - 1)}>−</button>
                   <span style={{ fontWeight: 700, minWidth: 20, textAlign: "center" }}>{i.qty}</span>
-                  <button className="iconbtn" onClick={() => s.change(i.cartKey || i.id, i.qty + 1)}>+</button>
+                  <button className="iconbtn" aria-label={(isMr ? "संख्या वाढवा" : "Increase quantity") + " · " + i.name} onClick={() => s.change(i.cartKey || i.id, i.qty + 1)}>+</button>
                 </div>
 
                 <div className="line-total" style={{ textAlign: "right" }}>
@@ -79,7 +79,8 @@ export default function Cart() {
               </div>
             ))}
 
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 0", borderTop: "1px solid var(--line)", marginTop: 12 }}>
+            </div><aside className="basket-summary">
+            <div className="basket-subtotal">
               <b style={{ fontSize: 18 }}>{isMr ? "एकूण रक्कम (Subtotal)" : "Subtotal"}</b>
               <b style={{ fontSize: 24, color: "var(--green)" }}>₹{s.total.toLocaleString("en-IN")}</b>
             </div>
@@ -98,7 +99,7 @@ export default function Cart() {
                 {isMr ? "अधिक आंबे जोडा" : "Continue Shopping"}
               </Link>
             </div>
-          </>
+          </aside></div>
         )}
       </div>
     </main>

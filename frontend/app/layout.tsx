@@ -9,7 +9,17 @@ export const metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="mr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){
+          try {
+            if(location.pathname !== "/" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches || sessionStorage.getItem("shiv-brand-intro-v1")) return;
+            var root=document.documentElement;
+            root.dataset.brandIntro="boot";
+            setTimeout(function(){if(root.dataset.brandIntro==="boot")root.dataset.brandIntro="expired"},2500);
+          } catch(e) {}
+        })()` }} />
+      </head>
       <body>
         <StoreProvider>
           <StoreChromeWrapper>{children}</StoreChromeWrapper>

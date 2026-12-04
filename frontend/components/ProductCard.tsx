@@ -7,11 +7,16 @@ import { useStore } from "./StoreProvider";
 import { WHATSAPP_NUMBER } from "@/lib/config";
 import ProductImageSlider from "./ProductImageSlider";
 
+import VarietyVisual from "./VarietyVisual";
+import { profiles } from "@/lib/varietyVisuals";
+
 interface ProductCardProps {
   p: any;
+  packingTable?: boolean;
+  orderDesk?: boolean;
 }
 
-export default function ProductCard({ p }: ProductCardProps) {
+export default function ProductCard({ p, packingTable = false, orderDesk = false }: ProductCardProps) {
   const s = useStore();
   const mr = s.lang === "mr";
 
@@ -84,6 +89,30 @@ export default function ProductCard({ p }: ProductCardProps) {
       : `Hello! I would like to place a 1-click WhatsApp order for "${p.name}" - ${currentUnitLabel} (Rate: ₹${currentPrice.toLocaleString("en-IN")}). Please share UPI/Bank payment details.`
   );
 
+  if (orderDesk) {
+    const name = mr ? p.name_mr || p.name : p.name;
+    const available = p.stock_quantity > 0;
+    const message = available ? waText : encodeURIComponent(mr
+      ? `नमस्कार! ${name} — ${currentUnitLabel} (₹${currentPrice}) उपलब्ध आहे का?`
+      : `Hello, is ${name} available in ${currentUnitLabel} at ₹${currentPrice}?`);
+    return <article className="order-desk" id="pack-selection" tabIndex={-1}>
+      <div className="desk-photo"><VarietyVisual p={p} mr={mr}/></div>
+      <div className="desk-form">
+        <h2>{name}</h2>
+        <p>{mr ? p.description_mr || p.description : p.description} {profiles[p.slug]?.[mr ? "mr" : "en"]}</p>
+        <Link href={`/product/${p.slug}`}>{mr ? "आंब्याची माहिती" : "Product details"}</Link>
+        <fieldset><legend>{mr ? "२. प्रमाण निवडा" : "2. Choose a pack"}</legend>
+          <div className="desk-units">{availableUnits.map(u => <button key={u} type="button" aria-pressed={u === selectedUnit} onClick={() => setSelectedUnit(u)}>{getUnitLabel(u)}</button>)}</div>
+        </fieldset>
+        <div className="desk-total" aria-live="polite"><span>{name} · {currentUnitLabel}</span><strong>₹{currentPrice.toLocaleString("en-IN")}</strong></div>
+        <h3>{mr ? "३. व्हॉट्सॲपवर संदेश पाठवा" : "3. Send your WhatsApp message"}</h3>
+        <p>{mr ? "खालील बटण दाबा. व्हॉट्सॲप उघडल्यावर तयार संदेश पाठवा. उपलब्धता आणि डिलिव्हरी आम्ही कळवू." : "Tap below to open WhatsApp, then press Send. We’ll confirm availability and delivery with you."}</p>
+        <a className="desk-order" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`} target="_blank" rel="noreferrer"><MessageCircle size={21}/>{available ? (mr ? "व्हॉट्सॲपवर ऑर्डर करा" : "Order on WhatsApp") : (mr ? "व्हॉट्सॲपवर उपलब्धता विचारा" : "Ask about availability on WhatsApp")}</a>
+        <div className="desk-cart"><button disabled={p.stock_quantity <= 0} onClick={handleAddToCart}>{addedNotice ? (mr ? "कार्टमध्ये जोडले ✓" : "Added to cart ✓") : (mr ? "कार्टमध्ये जोडा" : "Add to cart")}</button><Link href="/cart">{mr ? "कार्ट पहा" : "View cart"}</Link></div>
+      </div>
+    </article>;
+  }
+
   return (
     <article
       className="product-card-enhanced"
@@ -100,16 +129,21 @@ export default function ProductCard({ p }: ProductCardProps) {
       }}
     >
       {/* Product Image Slider Container with Natural Photo Enhancement */}
-      <div style={{ position: "relative", width: "100%", overflow: "hidden" }}>
+      <div className="catalog-photo" style={{ position: "relative", width: "100%", overflow: "hidden" }}>
         <Link href={`/product/${p.slug}`} style={{ textDecoration: "none", color: "inherit", display: "block" }}>
+          {packingTable ? <VarietyVisual p={p} mr={mr} /> : (
           <ProductImageSlider
+            showArrows={false}
+            showCounter={false}
             images={p.images && p.images.length > 0 ? p.images : [p.image_url]}
             fallbackImage={p.image_url || "/images/devgad-hapus.jpg"}
             alt={p.name}
             aspectRatio="4 / 3"
           />
+          )}
         </Link>
 
+        {!packingTable && <>
         {/* Authentic GI Tag / Harvest Badge Overlay */}
         <div
           style={{
@@ -184,10 +218,11 @@ export default function ProductCard({ p }: ProductCardProps) {
           <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#16a34a", display: "inline-block" }} />
           <span>{mr ? "थेट बागेतून उपलब्ध" : "Fresh in Stock"}</span>
         </div>
+        </>}
       </div>
 
       {/* Product Body */}
-      <div
+      <div className="catalog-details"
         style={{
           padding: "18px 18px 16px",
           display: "flex",
@@ -213,6 +248,9 @@ export default function ProductCard({ p }: ProductCardProps) {
               {mr && p.name_mr ? p.name_mr : p.name}
             </h3>
           </Link>
+          {packingTable && profiles[p.slug] && <p className="cultivar-note">{mr ? profiles[p.slug].mr : profiles[p.slug].en}</p>}
+          {packingTable && <small className="cultivar-stock">{p.stock_quantity > 0 ? (mr ? "उपलब्ध" : "In stock") : (mr ? "उपलब्धतेसाठी चौकशी करा" : "Enquire about availability")}</small>}
+          <p>{mr && p.description_mr ? p.description_mr : p.description}</p>
           <div style={{ fontSize: 12, color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
             <span>📍 नारिंग्रे, देवगड (सिंधुदुर्ग)</span>
             <span>·</span>
@@ -290,7 +328,7 @@ export default function ProductCard({ p }: ProductCardProps) {
         </div>
 
         {/* Price Display */}
-        <div
+        <div className="catalog-price"
           style={{
             display: "flex",
             alignItems: "baseline",
@@ -336,7 +374,7 @@ export default function ProductCard({ p }: ProductCardProps) {
         </div>
 
         {/* Actions: Add to Cart + 1-Click WhatsApp Order */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: "auto" }}>
+        <div className="catalog-order" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: "auto" }}>
           <button
             className="btn"
             style={{
@@ -352,7 +390,7 @@ export default function ProductCard({ p }: ProductCardProps) {
               gap: 8,
               borderRadius: 10,
             }}
-            onClick={handleAddToCart}
+            disabled={p.stock_quantity <= 0} onClick={handleAddToCart}
           >
             {addedNotice ? <Check size={16} /> : <ShoppingCart size={15} />}
             <span>

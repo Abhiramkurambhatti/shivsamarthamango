@@ -5,11 +5,16 @@ import { useStore } from "@/components/StoreProvider";
 import { WHATSAPP_NUMBER } from "@/lib/config";
 import { ShoppingCart, Award, CheckCircle2, ShieldCheck, ArrowLeft, Check, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { profiles, varietyImage } from "@/lib/varietyVisuals";
+import VarietyVisual from "@/components/VarietyVisual";
 import ProductImageSlider from "@/components/ProductImageSlider";
 
 export default function ProductDetail({ p }: { p: any }) {
   const s = useStore();
   const isMr = s.lang === "mr";
+
+  const cover = varietyImage(p) || p.image_url;
+  const photos = Array.from(new Set<string>([cover, ...(p.images || [])].filter(Boolean)));
 
   // Units
   const availableUnits: string[] =
@@ -94,12 +99,12 @@ export default function ProductDetail({ p }: { p: any }) {
               position: "relative",
             }}
           >
-            <ProductImageSlider
-              images={p.images && p.images.length > 0 ? p.images : [p.image_url]}
+            {p.slug === "ratna" && !varietyImage(p) ? <div className="detail-placeholder"><VarietyVisual p={p} mr={isMr}/><span>{isMr ? "रत्ना आंबा" : "Ratna mango"}</span></div> : <ProductImageSlider
+              images={photos}
               fallbackImage={p.image_url || "/images/devgad-hapus.jpg"}
               alt={p.name}
               aspectRatio="4 / 3"
-            />
+            />}
             <div
               style={{
                 position: "absolute",
@@ -203,7 +208,7 @@ export default function ProductDetail({ p }: { p: any }) {
           </div>
 
           <p className="story-copy" style={{ fontSize: 15, lineHeight: 1.8, marginBottom: 20 }}>
-            {isMr && p.description_mr ? p.description_mr : p.description}
+            {profiles[p.slug]?.[isMr ? "mr" : "en"]} {isMr && p.description_mr ? p.description_mr : p.description}
           </p>
 
           <div style={{ padding: "14px 18px", background: "var(--soft)", borderRadius: 14, marginBottom: 24, fontSize: 13, color: "var(--muted)", lineHeight: 1.6 }}>
@@ -217,8 +222,8 @@ export default function ProductDetail({ p }: { p: any }) {
 
           <div className="actions" style={{ gap: 14, display: "flex", flexWrap: "wrap" }}>
             <button
-              className="btn gold"
-              onClick={handleAddToCart}
+              className="btn gold" data-added={added}
+              disabled={p.stock_quantity <= 0} onClick={handleAddToCart}
               style={{ padding: "14px 28px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8 }}
             >
               {added ? <Check size={18} /> : <ShoppingCart size={18} />}

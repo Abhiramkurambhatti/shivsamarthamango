@@ -18,3 +18,10 @@ __pycache__/
 Thumbs.db
 *.log
 ezgif-*/
+
+# Machine-local credentials and customer records
+.env
+.env.local
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

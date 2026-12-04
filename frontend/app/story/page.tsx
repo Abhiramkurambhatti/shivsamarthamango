@@ -13,22 +13,7 @@ export default function StoryPage() {
 
   return (
     <main className="container" style={{ paddingBottom: 60 }}>
-      <div className="page-title" style={{ textAlign: "center", maxWidth: 840, margin: "0 auto" }}>
-        <div className="eyebrow">{t.founder.eyebrow}</div>
-        <h1 style={{ fontSize: "clamp(32px, 4.5vw, 48px)", margin: "10px 0 16px", color: "var(--green)" }}>
-          {t.founder.title}
-        </h1>
-        <p style={{ fontSize: 18, color: "var(--gold)", fontWeight: 700, margin: "0 0 12px" }}>
-          {t.founder.subtitle}
-        </p>
-        <p className="muted" style={{ fontSize: 16 }}>
-          {isMr
-            ? "पुण्यातील एक आंबा खवय्या ते देवगडच्या नारिंग्रे गावातील २० एकर सेंद्रिय बागेचा मालक — एका आंबाप्रेमीचा प्रामाणिक ध्यास."
-            : "From a passionate mango connoisseur in Pune to the proud custodian of a 20-acre organic orchard in Naringre, Devgad — an authentic journey of love for Alphonso."}
-        </p>
-      </div>
-
-      <div className="founder-grid" style={{ marginTop: 36 }}>
+            <div className="founder-grid" style={{ marginTop: 36 }}>
         {/* Left Column: Founder Photo & Farm Badges */}
         <div className="founder-photo-card">
           <div className="founder-photo-wrapper">
@@ -78,6 +63,20 @@ export default function StoryPage() {
 
         {/* Right Column: Full Narrative */}
         <div className="founder-story-content">
+          <div className="page-title" style={{ textAlign: "center", maxWidth: 840, margin: "0 auto" }}>
+        <div className="eyebrow">{t.founder.eyebrow}</div>
+        <h1 style={{ fontSize: "clamp(32px, 4.5vw, 48px)", margin: "10px 0 16px", color: "var(--green)" }}>
+          {t.founder.title}
+        </h1>
+        <p style={{ fontSize: 18, color: "var(--gold)", fontWeight: 700, margin: "0 0 12px" }}>
+          {t.founder.subtitle}
+        </p>
+        <p className="muted" style={{ fontSize: 16 }}>
+          {isMr
+            ? "पुण्यातील एक आंबा खवय्या ते देवगडच्या नारिंग्रे गावातील २० एकर सेंद्रिय बागेचा मालक — एका आंबाप्रेमीचा प्रामाणिक ध्यास."
+            : "From a passionate mango connoisseur in Pune to the proud custodian of a 20-acre organic orchard in Naringre, Devgad — an authentic journey of love for Alphonso."}
+        </p>
+      </div>
           <div className="content-card" style={{ padding: 36 }}>
             <h2 className="serif" style={{ fontSize: 28, color: "var(--green)", margin: "0 0 16px" }}>
               {isMr ? "देवगड हापूस आंब्यावरील निष्ठा आणि सुरुवात" : "Unwavering Devotion to Devgad Alphonso"}

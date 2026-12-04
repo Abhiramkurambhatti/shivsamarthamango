@@ -16,7 +16,7 @@
 - **Founder's Authentic Narrative ("माझे मनोगत"):** Full story of establishing the 20-acre organic orchard in Naringre, Devgad.
 - **Dignitaries & VIP Trust Showcase:** Verified photo cards presenting the official peti to Union Ministers Hon. Shri Shivraj Singh Chouhan, Hon. Shri Kiren Rijiju, and Hon. Shri Murlidhar Mohol (Minister of State for Civil Aviation & Cooperation).
 - **Interactive Peti Customizer & Size Selector:** Choose between 1 Dozen (12), 2 Dozen (24, Most Popular), and 4 Dozen (48 Heritage Wooden Box) with live price and savings calculation.
-- **Pincode Delivery Estimator:** Real-time delivery transit check for any 6-digit Indian PIN code (24-36 hrs for Pune/Mumbai; 48 hrs for Maharashtra; express air cargo for national metros).
+- **Pincode Delivery Checker:** Checks exact six-digit PIN codes against the store’s verified delivery coverage across India.
 - **"Devgad Hapus vs Other Mangoes" Comparison:** 6-point criteria matrix comparing soil terroir, straw ripening, skin thickness, room-filling aroma, fiber-free pulp, and GI-tag certification.
 - **Customer Reviews & Testimonials Photo Wall:** 5-star ratings and verified buyer testimonials from Pune, Mumbai, Navi Mumbai, and Bengaluru.
 - **1-Click WhatsApp Quick Order:** Instant order button on all product cards pre-filling order specs to WhatsApp (+91 95520 50093).
@@ -73,6 +73,8 @@ python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
 *Backend API will run at `http://127.0.0.1:8000/api/`*
+
+Set `DELIVERY_SERVICEABLE_PINCODES` in `backend/.env` to the complete list of PIN codes your delivery partners serve from the orchard. Separate codes with commas or spaces and restart Django after updating coverage. With an empty list, the storefront directs customers to WhatsApp to confirm delivery. With a populated list, codes outside the list show as unavailable.
 
 ### 2. Frontend Setup
 ```bash

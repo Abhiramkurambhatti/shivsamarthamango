@@ -29,6 +29,7 @@ type Ctx = {
 const StoreContext = createContext<Ctx>(null as any);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [hydrated,setHydrated] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [lang, setLang] = useState("mr");
   const [theme, setTheme] = useState("light");
@@ -47,20 +48,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setLang(localStorage.getItem("ssh-lang") || "mr");
       setTheme(localStorage.getItem("ssh-theme") || "light");
     } catch {}
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     localStorage.setItem("ssh-cart", JSON.stringify(cart));
-  }, [cart]);
+  }, [hydrated, cart]);
 
   useEffect(() => {
+    if (!hydrated) return;
+    document.documentElement.lang = lang;
     localStorage.setItem("ssh-lang", lang);
-  }, [lang]);
+  }, [hydrated, lang]);
 
   useEffect(() => {
+    if (!hydrated) return;
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("ssh-theme", theme);
-  }, [theme]);
+  }, [hydrated, theme]);
 
   const add = (p: any, selectedUnit?: string, customPrice?: number, customUnitLabel?: string) => {
     const unit = selectedUnit || (p.available_units && p.available_units[0]) || "box";
