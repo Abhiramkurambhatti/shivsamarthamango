@@ -1,5 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+from .whatsapp import webhook
 from .delivery import delivery_availability
 from .views import (
     ProductViewSet,
@@ -26,6 +27,7 @@ router.register("orders", OrderViewSet, basename="order")
 router.register("enquiries", EnquiryViewSet, basename="enquiry")
 
 urlpatterns = [
+    path("whatsapp/webhook/", webhook, name="whatsapp-webhook"),
     path("homepage/", homepage_content),
     path("", include(router.urls)),
     path("delivery/availability/", delivery_availability, name="delivery-availability"),

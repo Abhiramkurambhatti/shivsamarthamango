@@ -69,6 +69,7 @@ class Order(models.Model):
         return self.order_number
 
 class Enquiry(models.Model):
+    whatsapp_sender = models.CharField(max_length=32, unique=True, null=True, editable=False)
     STATUS_CHOICES = [
         ("new", "New"),
         ("in_progress", "In Progress"),
@@ -88,6 +89,16 @@ class Enquiry(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class WhatsAppMessage(models.Model):
+    message_id = models.CharField(max_length=255, unique=True)
+    enquiry = models.ForeignKey(Enquiry, on_delete=models.CASCADE, related_name="whatsapp_messages")
+    sent_at = models.PositiveBigIntegerField()
+    body = models.TextField()
+
+    class Meta:
+        ordering = ["sent_at", "pk"]
 
 
 class PetiPack(models.Model):

@@ -87,3 +87,7 @@ REST_FRAMEWORK = {
 
 from corsheaders.defaults import default_headers
 CORS_ALLOW_HEADERS = [*default_headers, "idempotency-key"]
+
+WHATSAPP_BUSINESS_NUMBER = "919552050093"
+WHATSAPP_APP_SECRET = os.getenv("WHATSAPP_APP_SECRET", "")
+WHATSAPP_VERIFY_TOKEN = os.getenv("WHATSAPP_VERIFY_TOKEN", "")

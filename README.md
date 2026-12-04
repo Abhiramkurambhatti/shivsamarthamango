@@ -121,3 +121,9 @@ npm run start
 
 **॥ शिवसमर्थ ॥ देवगड हापूस**  
 All Rights Reserved © Shewale Agro Farm, Naringre, Devgad.
+
+### Incoming WhatsApp enquiries
+
+The Django callback for the shop number **+91 95520 50093** is `/api/whatsapp/webhook/`. Deploy the backend at a public HTTPS address and run `python manage.py migrate`. Set `WHATSAPP_APP_SECRET` to the Meta app secret and `WHATSAPP_VERIFY_TOKEN` to a private random token in the backend environment. Restart the backend after updating its environment.
+
+In the Meta app connected to this WhatsApp Business Account, register the full HTTPS callback URL and the same verification token. Subscribe the app to the business account and its `messages` field. Confirm account onboarding for this exact number before changing its registration. Send a test message from a separate phone and refresh **Admin → Customer Enquiries**. A second message from that sender should appear in the same enquiry. A new inbound message reopens a resolved WhatsApp enquiry. Media messages show the caption or message type. The site stores incoming messages from activation onward.
