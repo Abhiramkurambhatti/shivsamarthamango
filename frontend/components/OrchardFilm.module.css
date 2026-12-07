@@ -1,0 +1,56 @@
+.track{height:225svh;background:var(--bg);--reveal:0;--travel:0}
+.stage{position:sticky;top:0;height:91svh;min-height:460px;display:flex;align-items:center;background:#15130e;isolation:isolate;overflow:hidden;color:#fff1d3}
+.art{position:absolute;inset:0 0 0 24%;z-index:-2;transform:perspective(1200px) rotateY(calc(-2deg * var(--travel))) scale(calc(1 + .04 * var(--travel)))}
+.art>*{position:absolute;width:100%;height:100%;object-fit:cover;inset:0}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#15130e 12%,#15130ee8 25%,transparent 64%)}
+.stage:after{content:"";position:absolute;inset:auto 0 0;height:calc(13% * var(--reveal));background:var(--bg);clip-path:polygon(0 85%,100% 0,100% 100%,0 100%);pointer-events:none}
+.copy{margin-left:max(6vw,calc((100vw - 1260px)/2));width:min(43%,600px);padding-block:22px}
+.mark{width:95px;height:auto}
+.copy p{font-size:.83rem;letter-spacing:.08em;color:#ead1a2;margin:1.5em 0 .4em}
+.copy h1{font:500 clamp(50px,6.4vw,108px)/1.08 'Playfair Display',Georgia,serif;color:inherit;margin:0;text-wrap:balance}
+.copy span{display:block;margin:1em 0 1.4em;color:#f3e6ce}
+.copy a{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:9px 20px;background:#f4d799;color:#183a2c;border-radius:28px;font-weight:700;margin:0 8px 8px 0}
+@media(max-width:700px){.track{height:166svh}.stage{align-items:end;min-height:500px;height:86svh}.art{inset:0 0 32%}.art>*{object-fit:contain}.stage:before{background:linear-gradient(0deg,#15130e 28%,transparent 59%)}.copy{width:88%;padding-bottom:22px}.mark{width:60px}.copy p{margin:8px 0}.copy h1{font-size:clamp(36px,10vw,58px)}.stage:after{height:calc(3% * var(--reveal))}}
+.track[data-static=true]{height:auto}.track[data-static=true] .stage{position:relative}.track[data-static=true] canvas{display:none}
+@media(prefers-reduced-motion:reduce){.track{height:auto}.stage{position:relative}.art{transform:none}.art canvas{display:none}}
+
+@media(min-width:701px) and (max-width:900px) and (orientation:portrait){
+  .stage{align-items:flex-end;height:82svh}
+  .art{inset:0 0 23%}
+  .art>*{object-fit:contain}
+  .stage:before{background:linear-gradient(0deg,#15130e 21%,transparent 57%)}
+  .copy{width:84%;padding-bottom:4svh}
+  .copy h1{font-size:clamp(42px,7vw,64px)}
+}
+@media(max-height:510px) and (orientation:landscape){
+  .stage{height:auto;min-height:90svh;align-items:center}
+  .copy{width:46%;padding-block:1rem}
+  .copy h1{font-size:clamp(30px,5vw,48px)}
+  .mark{width:46px}
+  .art{inset:0 0 0 30%}
+}
+
+/* Use the unoccupied side of the mango scene behind the mobile copy. */
+@media(max-width:700px) and (orientation:portrait){
+  .stage{height:clamp(550px,82svh,770px)}
+  .art{inset:0;transform:none;background-image:var(--poster);background-position:left bottom;background-size:auto 145%;background-repeat:no-repeat;overflow:hidden}
+  .stage:before,.stage:after{display:none}
+  .art>*{inset:0 auto auto 50%;width:132%;height:auto;aspect-ratio:16/9;transform:translateX(-50%);object-fit:contain;mask-image:linear-gradient(to bottom,#000 85%,transparent)}
+  .copy{margin-inline:6%;padding-bottom:clamp(16px,3vh,32px);width:88%}
+  .mark{width:clamp(102px,23vw,120px);display:block;margin-left:-.6em}
+  .copy span{margin:.5em 0 .85em}
+}
+
+.opening .stage { height:100svh; min-height:0; }
+.opening .stage::before,.opening .stage::after { display:none; }
+.opening .art { inset:0; transform:none; }
+.opening .art>* { inset:0; width:100%; height:100%; object-fit:cover; transform:none; mask-image:none; }
+.opening .copy { text-shadow:0 1px 4px #241606,0 2px 12px #241606; }
+.opening .copy a { text-shadow:none; }
+@media(prefers-reduced-motion:no-preference){
+  .opening:not([data-static=true]) { height:440svh; }
+}
+@media(max-width:900px) and (orientation:portrait){
+  .opening .stage { align-items:flex-end; }
+  .opening .copy { padding-bottom:clamp(30px,7svh,76px); }
+}

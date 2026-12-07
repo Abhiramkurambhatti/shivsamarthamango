@@ -20,3 +20,23 @@ class EnquiryAdmin(admin.ModelAdmin):
     list_display = ("name", "phone", "email", "subject", "status", "created_at")
     list_filter = ("status", "created_at")
     search_fields = ("name", "phone", "email", "subject", "message")
+
+from .models import PetiPack, HapusGuideEntry, DeliveryPin
+
+
+@admin.register(PetiPack)
+class PetiPackAdmin(admin.ModelAdmin):
+    list_display = ("nameEn", "price", "originalPrice", "popular", "active", "position")
+    list_editable = ("price", "originalPrice", "popular", "active", "position")
+
+
+@admin.register(HapusGuideEntry)
+class HapusGuideAdmin(admin.ModelAdmin):
+    list_display = ("title_en", "position")
+
+
+@admin.register(DeliveryPin)
+class DeliveryPinAdmin(admin.ModelAdmin):
+    list_display = ("pincode", "available")
+    list_editable = ("available",)
+    search_fields = ("pincode",)

@@ -20,7 +20,7 @@ export function StoreChromeWrapper({
   return (
     <>
       <SiteHeader />
-      {children}
+      <div key={pathname} data-store-route={pathname.split("/")[1] || "home"}>{children}</div>
       <SiteFooter />
       <WhatsAppFloat />
     </>

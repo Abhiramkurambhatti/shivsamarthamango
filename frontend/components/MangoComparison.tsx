@@ -3,7 +3,9 @@
 import { Check, X, ShieldCheck, Sparkles, Award } from "lucide-react";
 import { useStore } from "./StoreProvider";
 
-export default function MangoComparison() {
+export interface GuideEntry { id: number; title_en: string; title_mr: string; body_en: string; body_mr: string; image: string }
+
+export default function MangoComparison({ guides }: { guides: GuideEntry[] }) {
   const s = useStore();
   const isMr = s.lang === "mr";
 
@@ -71,7 +73,7 @@ export default function MangoComparison() {
   ];
 
   return (
-    <section className="section" style={{ background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>
+    <section id="hapus-guide" className="section" style={{ background: "var(--surface)", borderBottom: "1px solid var(--line)" }}>
       <div className="container">
         <div className="section-head-center">
           <div className="eyebrow">
@@ -86,7 +88,14 @@ export default function MangoComparison() {
           </p>
         </div>
 
-        <div style={{ overflowX: "auto", marginTop: 32 }}>
+        {guides.map(entry => <figure key={entry.id} className="ratnagiri-guide">
+          <img src={entry.image} loading="lazy" alt={isMr ? entry.title_mr : entry.title_en} />
+          <figcaption><h3>{isMr ? entry.title_mr : entry.title_en}</h3>
+            <p>{isMr ? entry.body_mr : entry.body_en}</p>
+          </figcaption>
+        </figure>)}
+        <p className="comparison-hint">{isMr ? "सर्व प्रकार पाहण्यासाठी तक्ता आडवा सरकवा." : "Scroll sideways to compare all varieties."}</p>
+        <div className="comparison-scroll" role="region" tabIndex={0} aria-label={isMr ? "आंब्यांची तुलना" : "Mango variety comparison"}>
           <table
             style={{
               width: "100%",
@@ -110,7 +119,7 @@ export default function MangoComparison() {
                     textAlign: "left",
                     fontSize: 15,
                     fontWeight: 800,
-                    color: "var(--gold)",
+                    color: "#f3ce89",
                     background: "#214638",
                     width: "36%",
                     borderLeft: "2px solid var(--gold)",
@@ -164,7 +173,7 @@ export default function MangoComparison() {
                   <td style={{ padding: "16px 20px", fontSize: 13, color: "var(--muted)" }}>
                     {isMr ? row.ratnagiriMr : row.ratnagiriEn}
                   </td>
-                  <td style={{ padding: "16px 20px", fontSize: 13, color: "#ef4444" }}>
+                  <td style={{ padding: "16px 20px", fontSize: 13, color: "var(--red)" }}>
                     <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
                       <X size={15} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
                       <span>{isMr ? row.marketMr : row.marketEn}</span>

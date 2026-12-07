@@ -51,43 +51,7 @@ export default function ContactPage() {
       </div>
 
       <div className="story-grid" style={{ marginTop: 30 }}>
-        <form className="content-card" onSubmit={submit}>
-          <div className="form-grid">
-            <div className="field">
-              <label>{t.contact.name} *</label>
-              <input name="name" value={f.name} onChange={change} required placeholder={isMr ? "उदा. सचिन पवार" : "e.g. Rahul Patil"} />
-            </div>
-            <div className="field">
-              <label>{t.contact.phone} *</label>
-              <input name="phone" value={f.phone} onChange={change} required placeholder="+91 98000 00000" />
-            </div>
-            <div className="field full">
-              <label>{t.contact.email}</label>
-              <input name="email" type="email" value={f.email} onChange={change} placeholder="name@example.com" />
-            </div>
-            <div className="field full">
-              <label>{t.contact.message} *</label>
-              <textarea
-                name="message"
-                rows={5}
-                value={f.message}
-                onChange={change}
-                required
-                placeholder={isMr ? "उदा. मला ३ पेट्या देवगड हापूस पुण्यात मागवायच्या आहेत." : "e.g. I would like to order 3 petis of Alphonso mangoes to Pune."}
-              />
-            </div>
-          </div>
 
-          <button className="btn gold" style={{ marginTop: 18 }} disabled={loading}>
-            <Send size={16} /> {loading ? t.contact.sending : t.contact.sendBtn}
-          </button>
-
-          {msg && (
-            <p className="notice" style={{ marginTop: 16, borderColor: err ? "red" : "var(--green)", color: "var(--ink)" }}>
-              {msg}
-            </p>
-          )}
-        </form>
 
         <div className="content-card">
           <h2 className="serif" style={{ fontSize: 24, color: "var(--green)", margin: "0 0 16px" }}>
@@ -123,7 +87,7 @@ export default function ContactPage() {
             <div style={{ marginTop: 24, paddingTop: 18, borderTop: "1px solid var(--line)" }}>
               <a
                 className="btn"
-                style={{ background: "#1c9b58", width: "100%", justifyContent: "center" }}
+                style={{ background: "#157541", width: "100%", justifyContent: "center" }}
                 href={whatsappUrl(
                   isMr
                     ? "नमस्कार, मला शिवसमर्थ देवगड हापूस आंब्याविषयी विचारणा करायची आहे."
@@ -175,7 +139,7 @@ export default function ContactPage() {
                     gap: 8,
                     padding: "10px 14px",
                     borderRadius: 12,
-                    background: "#1877F2",
+                    background: "#1767cf",
                     color: "#fff",
                     fontWeight: 700,
                     fontSize: 13,
@@ -189,6 +153,44 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+        <form className="content-card" onSubmit={submit}>
+          <h2 className="serif">{isMr ? "संदेश पाठवा" : "Send an enquiry"}</h2>
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="contact-name">{t.contact.name} *</label>
+              <input id="contact-name" name="name" value={f.name} onChange={change} required placeholder={isMr ? "उदा. सचिन पवार" : "e.g. Rahul Patil"} />
+            </div>
+            <div className="field">
+              <label htmlFor="contact-phone">{t.contact.phone} *</label>
+              <input id="contact-phone" name="phone" value={f.phone} onChange={change} required placeholder="+91 98000 00000" />
+            </div>
+            <div className="field full">
+              <label htmlFor="contact-email">{t.contact.email}</label>
+              <input id="contact-email" name="email" type="email" value={f.email} onChange={change} placeholder="name@example.com" />
+            </div>
+            <div className="field full">
+              <label htmlFor="contact-message">{t.contact.message} *</label>
+              <textarea
+                id="contact-message" name="message"
+                rows={5}
+                value={f.message}
+                onChange={change}
+                required
+                placeholder={isMr ? "उदा. मला ३ पेट्या देवगड हापूस पुण्यात मागवायच्या आहेत." : "e.g. I would like to order 3 petis of Alphonso mangoes to Pune."}
+              />
+            </div>
+          </div>
+
+          <button className="btn gold" style={{ marginTop: 18 }} disabled={loading}>
+            <Send size={16} /> {loading ? t.contact.sending : t.contact.sendBtn}
+          </button>
+
+          {msg && (
+            <p role="status" className="notice" style={{ marginTop: 16, borderColor: err ? "red" : "var(--green)", color: "var(--ink)" }}>
+              {msg}
+            </p>
+          )}
+        </form>
       </div>
     </main>
   );

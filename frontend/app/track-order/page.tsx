@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import "./tracking.css";
 import { Search, Package, Truck, CheckCircle2, Clock, MapPin, Phone, HelpCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { API_URL, WHATSAPP_NUMBER } from "@/lib/config";
@@ -37,6 +38,7 @@ const STEPS = [
 
 export default function TrackOrderPage() {
   const [query, setQuery] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [searched, setSearched] = useState(false);
@@ -51,27 +53,17 @@ export default function TrackOrderPage() {
     if (!clean) return;
 
     setLoading(true);
+    setOrder(null);
     setError(null);
     setSearched(true);
 
     try {
-      const res = await fetch(`${API_URL}/orders/?search=${encodeURIComponent(clean)}`);
-      if (res.ok) {
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : data.results || [];
-        if (list.length > 0) {
-          setOrder(list[0]);
-        } else {
-          setOrder(null);
-          setError(
-            isMr
-              ? "या क्रमांकाची किंवा फोन नंबरची कोणतीही ऑर्डर सापडली नाही. कृपया नंबर तपासा किंवा व्हॉट्सॲपवर संपर्क करा."
-              : "No order found matching this Order Number or Phone. Please check or contact us on WhatsApp."
-          );
-        }
-      } else {
-        setError(isMr ? "माहिती मिळवताना त्रुटी आली." : "Error retrieving order details.");
-      }
+      const res = await fetch(API_URL + "/orders/track/", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({number:clean, phone:phone.trim()}),
+      });
+      if (res.ok) setOrder(await res.json());
+      else setError(isMr ? "ऑर्डर क्रमांक व मोबाईल नंबर तपासा." : "Check your order number and mobile number.");
     } catch (err) {
       setError(isMr ? "सर्व्हरशी संपर्क होऊ शकला नाही." : "Connection error. Please try again.");
     } finally {
@@ -82,7 +74,7 @@ export default function TrackOrderPage() {
   const getStepIndex = (status: string) => {
     switch (status) {
       case "new":
-        return 0;
+        return -1;
       case "confirmed":
         return 0;
       case "processing":
@@ -102,7 +94,7 @@ export default function TrackOrderPage() {
 
   return (
     <main className="container" style={{ paddingBottom: 80, maxWidth: 960 }}>
-      <div style={{ textAlign: "center", margin: "40px auto 32px" }}>
+      <section className="tracking-lookup"><div>
         <div className="eyebrow">
           <Truck size={14} style={{ display: "inline", verticalAlign: "middle", marginRight: 4 }} />
           {isMr ? "थेट बागेतील प्रवास" : "Live Farm to Doorstep Tracking"}
@@ -112,8 +104,8 @@ export default function TrackOrderPage() {
         </h1>
         <p style={{ color: "var(--muted)", fontSize: 16, maxWidth: 640, margin: "0 auto" }}>
           {isMr
-            ? "आपला ऑर्डर नंबर (उदा. SSH-2026-1001) किंवा नोंदणीकृत मोबाईल नंबर टाका आणि पेटीचा सद्य प्रवास तपासा."
-            : "Enter your Order Number (e.g. SSH-2026-1001) or 10-digit Mobile Number to check real-time ripening and dispatch status."}
+            ? "आपला ऑर्डर नंबर आणि नोंदणीकृत मोबाईल नंबर टाका आणि पेटीचा सद्य प्रवास तपासा."
+            : "Enter your order number and the mobile number used at checkout to check real-time ripening and dispatch status."}
         </p>
       </div>
 
@@ -123,7 +115,7 @@ export default function TrackOrderPage() {
         style={{
           display: "flex",
           gap: 12,
-          maxWidth: 620,
+          maxWidth: 620, flexWrap: "wrap",
           margin: "0 auto 36px",
           background: "var(--surface)",
           padding: 8,
@@ -134,12 +126,12 @@ export default function TrackOrderPage() {
       >
         <div style={{ position: "relative", flex: 1 }}>
           <Search size={18} color="var(--gold)" style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)" }} />
-          <input
+          <input aria-label={isMr ? "ऑर्डर क्रमांक" : "Order number"}
             type="text"
             required
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={isMr ? "ऑर्डर क्र. किंवा मोबाईल नंबर टाका..." : "Enter Order No. or Mobile Number..."}
+            placeholder={isMr ? "ऑर्डर क्रमांक" : "Order number"}
             style={{
               width: "100%",
               boxSizing: "border-box",
@@ -149,10 +141,12 @@ export default function TrackOrderPage() {
               background: "transparent",
               color: "var(--text)",
               fontSize: 15,
-              outline: "none",
             }}
           />
         </div>
+        <input type="tel" required value={phone} onChange={e=>setPhone(e.target.value)}
+          aria-label={isMr ? "मोबाईल नंबर" : "Order mobile number"}
+          placeholder={isMr ? "मोबाईल नंबर" : "Order mobile number"} style={{minWidth:0,flex:"1 1 140px"}} />
         <button
           type="submit"
           disabled={loading}
@@ -170,13 +164,13 @@ export default function TrackOrderPage() {
         >
           {loading ? (isMr ? "शोधत आहे..." : "Tracking...") : (isMr ? "ट्रॅक करा" : "Track Order")}
         </button>
-      </form>
+      </form></section>
 
       {/* Error Message */}
       {error && (
         <div
           style={{
-            maxWidth: 620,
+            maxWidth: 620, flexWrap: "wrap",
             margin: "0 auto 30px",
             background: "#fee2e2",
             border: "1px solid #f87171",
@@ -237,7 +231,7 @@ export default function TrackOrderPage() {
                   textTransform: "capitalize",
                 }}
               >
-                ● {order.status}
+                ● {isMr ? ({new:"नवीन",confirmed:"निश्चित",processing:"पॅकिंग सुरू",shipped:"रवाना",completed:"पूर्ण",cancelled:"रद्द"} as Record<string,string>)[order.status] || order.status : order.status}
               </div>
               <div style={{ fontSize: 18, fontWeight: 800, color: "var(--green)", marginTop: 6 }}>
                 ₹{Number(order.subtotal).toLocaleString("en-IN")}
@@ -315,12 +309,12 @@ export default function TrackOrderPage() {
             >
               <div>
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>{isMr ? "कुरिअर पार्टनर:" : "Courier Partner:"}</span>
-                <div style={{ fontSize: 15, fontWeight: 700, color: "var(--green)" }}>{order.courier_name || "Konkan Fast Cargo"}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: "var(--green)" }}>{order.courier_name || "—"}</div>
               </div>
               <div>
                 <span style={{ fontSize: 12, color: "var(--muted)" }}>{isMr ? "ट्रॅकिंग क्रमांक:" : "Tracking Number:"}</span>
                 <div style={{ fontSize: 15, fontWeight: 700, color: "var(--gold)", fontFamily: "monospace" }}>
-                  {order.tracking_number || "SSH-EXPRESS-DEVGAD"}
+                  {order.tracking_number || "—"}
                 </div>
               </div>
             </div>

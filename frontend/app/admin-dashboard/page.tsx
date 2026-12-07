@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
+import HomepageEditors from "@/components/HomepageEditors";
 import { API_URL } from "@/lib/config";
 import {
   TrendingUp,
@@ -91,7 +92,7 @@ export interface OrderItem {
     grade?: string;
   }>;
   subtotal: number | string;
-  payment_method: "whatsapp" | "gateway";
+  payment_method: string;
   status: "new" | "confirmed" | "processing" | "shipped" | "completed" | "cancelled";
   notes?: string;
   courier_name?: string;
@@ -125,7 +126,6 @@ export interface AdminSummaryData {
   revenue_growth_pct: number;
   avg_order_value: number;
   order_status_distribution: Record<string, number>;
-  payment_method_distribution: Record<string, number>;
   inventory: Array<{
     id: number;
     name: string;
@@ -185,6 +185,13 @@ const enquiryStatusMeta: Record<string, { label: string; color: string; bg: stri
 // ─────────────────────────────────────────────────────────────
 // MAIN ADMIN DASHBOARD COMPONENT
 // ─────────────────────────────────────────────────────────────
+function dashboardFetch(url: RequestInfo | URL, options: RequestInit = {}) {
+  const headers = new Headers(options.headers);
+  const token = localStorage.getItem("shivsamarth_admin_token") || sessionStorage.getItem("shivsamarth_admin_token");
+  if (token && String(url) !== API_URL + "/admin/login/") headers.set("Authorization", "Bearer " + token);
+  return fetch(url, { ...options, headers });
+}
+
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [summary, setSummary] = useState<AdminSummaryData | null>(null);
@@ -232,7 +239,7 @@ export default function AdminDashboard() {
       if (storedToken) {
         headers["Authorization"] = `Bearer ${storedToken}`;
       }
-      const res = await fetch(`${API_URL}/admin/summary/?range=${range}`, { headers });
+      const res = await dashboardFetch(`${API_URL}/admin/summary/?range=${range}`, { headers });
       if (res.ok) {
         const data = await res.json();
         setSummary(data);
@@ -246,7 +253,7 @@ export default function AdminDashboard() {
   // Fetch products
   const fetchProducts = useCallback(async () => {
     try {
-      const res = await fetch(`${API_URL}/products/?all=true`);
+      const res = await dashboardFetch(`${API_URL}/products/?all=true`);
       if (res.ok) {
         const data = await res.json();
         setProducts(Array.isArray(data) ? data : data.results || []);
@@ -267,7 +274,7 @@ export default function AdminDashboard() {
       if (storedToken) {
         headers["Authorization"] = `Bearer ${storedToken}`;
       }
-      const res = await fetch(`${API_URL}/orders/`, { headers });
+      const res = await dashboardFetch(`${API_URL}/orders/`, { headers });
       if (res.ok) {
         const data = await res.json();
         setOrders(Array.isArray(data) ? data : data.results || []);
@@ -288,7 +295,7 @@ export default function AdminDashboard() {
       if (storedToken) {
         headers["Authorization"] = `Bearer ${storedToken}`;
       }
-      const res = await fetch(`${API_URL}/enquiries/`, { headers });
+      const res = await dashboardFetch(`${API_URL}/enquiries/`, { headers });
       if (res.ok) {
         const data = await res.json();
         setEnquiries(Array.isArray(data) ? data : data.results || []);
@@ -317,7 +324,7 @@ export default function AdminDashboard() {
           sessionStorage.getItem("shivsamarth_admin_user");
 
         if (storedToken) {
-          const res = await fetch(`${API_URL}/admin/verify/`, {
+          const res = await dashboardFetch(`${API_URL}/admin/verify/`, {
             headers: {
               Authorization: `Bearer ${storedToken}`,
             },
@@ -357,7 +364,7 @@ export default function AdminDashboard() {
     setLoginError(null);
 
     try {
-      const res = await fetch(`${API_URL}/admin/login/`, {
+      const res = await dashboardFetch(`${API_URL}/admin/login/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -387,19 +394,7 @@ export default function AdminDashboard() {
       }
     } catch (err) {
       console.error("Login request error:", err);
-      // Fallback local check if backend network error occurs
-      if (loginUsername.trim().toLowerCase() === "admin" && loginPassword === "admin123") {
-        const fallbackToken = "local_admin_session_" + Date.now();
-        const storage = loginRemember ? localStorage : sessionStorage;
-        storage.setItem("shivsamarth_admin_token", fallbackToken);
-        storage.setItem("shivsamarth_admin_user", "admin");
-        setAdminUser({ username: "admin", is_superuser: true });
-        setAuthState("authenticated");
-        showToast("स्वागत आहे, admin! प्रशासकीय प्रवेश यशस्वी (Welcome, Admin!)");
-        refreshAll();
-      } else {
-        setLoginError("सर्व्हरशी संपर्क होऊ शकला नाही किंवा लॉगिन माहिती चुकीची आहे (Connection error or invalid credentials).");
-      }
+      setLoginError("सर्व्हरशी संपर्क होऊ शकला नाही. Please reconnect and sign in again.");
     } finally {
       setLoginLoading(false);
     }
@@ -408,7 +403,7 @@ export default function AdminDashboard() {
   // Handle Logout
   const handleLogout = async () => {
     try {
-      await fetch(`${API_URL}/admin/logout/`, { method: "POST" });
+      await dashboardFetch(`${API_URL}/admin/logout/`, { method: "POST" });
     } catch (err) {
       // ignore
     }
@@ -650,6 +645,7 @@ export default function AdminDashboard() {
           <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div>
               <label
+                htmlFor="dashboard-username"
                 style={{
                   display: "block",
                   fontSize: 12,
@@ -665,6 +661,7 @@ export default function AdminDashboard() {
               <input
                 type="text"
                 required
+                id="dashboard-username"
                 value={loginUsername}
                 onChange={(e) => setLoginUsername(e.target.value)}
                 placeholder="admin"
@@ -678,13 +675,14 @@ export default function AdminDashboard() {
                   background: "rgba(12, 21, 16, 0.7)",
                   color: "#fff",
                   fontSize: 14,
-                  outline: "none",
+                  
                 }}
               />
             </div>
 
             <div>
               <label
+                htmlFor="dashboard-password"
                 style={{
                   display: "block",
                   fontSize: 12,
@@ -701,6 +699,7 @@ export default function AdminDashboard() {
                 <input
                   type={loginShowPassword ? "text" : "password"}
                   required
+                  id="dashboard-password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"
@@ -714,13 +713,14 @@ export default function AdminDashboard() {
                     background: "rgba(12, 21, 16, 0.7)",
                     color: "#fff",
                     fontSize: 14,
-                    outline: "none",
+                    
                   }}
                 />
                 <button
                   type="button"
                   onClick={() => setLoginShowPassword(!loginShowPassword)}
-                  aria-label="Toggle password visibility"
+                  aria-label={loginShowPassword ? "Hide password" : "Show password"}
+                  aria-pressed={loginShowPassword}
                   style={{
                     position: "absolute",
                     right: 12,
@@ -1043,27 +1043,7 @@ export default function AdminDashboard() {
             );
           })}
 
-          <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", marginTop: 14, paddingTop: 14 }}>
-            <a
-              href="http://localhost:8000/admin/"
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "10px 14px",
-                color: "rgba(255,255,255,0.65)",
-                fontSize: 13,
-                textDecoration: "none",
-                borderRadius: 10,
-                transition: "color 0.2s",
-              }}
-            >
-              <span>Django Full Admin</span>
-              <ArrowUpRight size={14} />
-            </a>
-          </div>
+
 
           <div style={{ marginTop: 24, padding: "12px 14px", background: "rgba(0,0,0,0.2)", borderRadius: 12, fontSize: 11, color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
@@ -1107,7 +1087,8 @@ export default function AdminDashboard() {
             />
           )}
 
-          {activeTab === "products" && (
+          {activeTab === "products" && (<>
+            <HomepageEditors />
             <ProductsSection
               products={products}
               onRefresh={fetchProducts}
@@ -1116,7 +1097,7 @@ export default function AdminDashboard() {
               onEditProduct={(p) => setEditingProduct(p)}
               onAddProduct={() => setIsAddingProduct(true)}
               onDeleteProduct={(p) => setDeletingProduct(p)}
-            />
+            /></>
           )}
 
           {activeTab === "orders" && (
@@ -1193,7 +1174,7 @@ export default function AdminDashboard() {
           onClose={() => setDeletingProduct(null)}
           onConfirm={async () => {
             try {
-              const res = await fetch(`${API_URL}/products/${deletingProduct.slug}/`, {
+              const res = await dashboardFetch(`${API_URL}/products/${deletingProduct.slug}/`, {
                 method: "DELETE",
               });
               if (res.ok || res.status === 204) {
@@ -1298,13 +1279,6 @@ function OverviewSection({
       strokeDashoffset,
     };
   });
-
-  // Channels split
-  const waCount = summary?.payment_method_distribution?.whatsapp || 0;
-  const gwCount = summary?.payment_method_distribution?.gateway || 0;
-  const totalPayments = waCount + gwCount || 1;
-  const waPct = Math.round((waCount / totalPayments) * 100);
-  const gwPct = 100 - waPct;
 
   return (
     <>
@@ -1608,8 +1582,7 @@ function OverviewSection({
         </div>
       </div>
 
-      {/* Analytics Row 2: Revenue Financial Summary & Channel Split */}
-      <div className="admin-charts-grid" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 20 }}>
+      <div>
         {/* Financial Summary */}
         <div style={{ background: "#fff", border: "1px solid #e8e3d8", borderRadius: 20, padding: 24, boxShadow: "0 4px 18px rgba(0,0,0,0.03)" }}>
           <h3 style={{ margin: "0 0 16px", fontFamily: "'Playfair Display', serif", fontSize: 18, color: "#172b20" }}>
@@ -1651,36 +1624,6 @@ function OverviewSection({
           </div>
         </div>
 
-        {/* Channel Split */}
-        <div style={{ background: "#fff", border: "1px solid #e8e3d8", borderRadius: 20, padding: 24, boxShadow: "0 4px 18px rgba(0,0,0,0.03)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-          <div>
-            <h3 style={{ margin: "0 0 6px", fontFamily: "'Playfair Display', serif", fontSize: 18, color: "#172b20" }}>
-              Order Channels &amp; Payment Mix
-            </h3>
-            <span style={{ fontSize: 12, color: "#687268" }}>WhatsApp Direct vs Online Payment Gateway</span>
-          </div>
-
-          <div style={{ margin: "20px 0" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
-              <span style={{ color: "#15803d" }}>WhatsApp Direct ({waCount})</span>
-              <span style={{ color: "#1d4ed8" }}>Online Gateway ({gwCount})</span>
-            </div>
-
-            <div style={{ height: 14, display: "flex", borderRadius: 99, overflow: "hidden", background: "#f2eadc" }}>
-              <div style={{ width: `${waPct}%`, background: "#16a34a", transition: "width 0.4s" }} />
-              <div style={{ width: `${gwPct}%`, background: "#2563eb", transition: "width 0.4s" }} />
-            </div>
-
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#8d998d", marginTop: 6 }}>
-              <span>{waPct}% of total orders</span>
-              <span>{gwPct}% of total orders</span>
-            </div>
-          </div>
-
-          <div style={{ background: "#faf7f0", border: "1px solid #e9e0d1", borderRadius: 12, padding: 14, fontSize: 12, color: "#214638", lineHeight: 1.6 }}>
-            <strong>💡 Operations Tip:</strong> Ensure all WhatsApp orders are transitioned to <em>Confirmed</em> with customer delivery addresses before assigning hay-peti packing.
-          </div>
-        </div>
       </div>
     </>
   );
@@ -1721,7 +1664,7 @@ function ProductsSection({
 
   const toggleProductActive = async (p: ProductItem) => {
     try {
-      const res = await fetch(`${API_URL}/products/${p.slug}/toggle_active/`, {
+      const res = await dashboardFetch(`${API_URL}/products/${p.slug}/toggle_active/`, {
         method: "POST",
       });
       if (res.ok) {
@@ -1947,20 +1890,18 @@ function OrdersSection({
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [paymentFilter, setPaymentFilter] = useState("all");
 
   const filtered = useMemo(() => {
     return orders.filter((o) => {
       const matchStatus = statusFilter === "all" || o.status === statusFilter;
-      const matchPayment = paymentFilter === "all" || o.payment_method === paymentFilter;
       const matchSearch =
         o.order_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
         o.customer_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         o.phone.includes(searchTerm) ||
         (o.email && o.email.toLowerCase().includes(searchTerm.toLowerCase()));
-      return matchStatus && matchPayment && matchSearch;
+      return matchStatus && matchSearch;
     });
-  }, [orders, searchTerm, statusFilter, paymentFilter]);
+  }, [orders, searchTerm, statusFilter]);
 
   const exportOrdersToCSV = () => {
     const headers = [
@@ -1988,7 +1929,7 @@ function OrdersSection({
       `"${o.city || ""}"`,
       `"${o.pincode || ""}"`,
       o.subtotal,
-      o.payment_method,
+      o.payment_method === "whatsapp" ? "WhatsApp" : "Historical order",
       o.status,
       `"${o.courier_name || ""}"`,
       `"${o.tracking_number || ""}"`,
@@ -2007,7 +1948,7 @@ function OrdersSection({
 
   const quickUpdateStatus = async (order: OrderItem, newStatus: string) => {
     try {
-      const res = await fetch(`${API_URL}/orders/${order.id}/`, {
+      const res = await dashboardFetch(`${API_URL}/orders/${order.id}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
@@ -2122,25 +2063,6 @@ function OrdersSection({
           <option value="cancelled">Cancelled</option>
         </select>
 
-        {/* Payment Filter */}
-        <select
-          value={paymentFilter}
-          onChange={(e) => setPaymentFilter(e.target.value)}
-          style={{
-            padding: "10px 16px",
-            borderRadius: 12,
-            border: "1px solid #e8e3d8",
-            background: "#fff",
-            fontSize: 13,
-            fontWeight: 600,
-            color: "#172b20",
-            cursor: "pointer",
-          }}
-        >
-          <option value="all">All Payment Methods</option>
-          <option value="whatsapp">WhatsApp Direct</option>
-          <option value="gateway">Online Gateway</option>
-        </select>
       </div>
 
       {/* Orders Table */}
@@ -2204,7 +2126,7 @@ function OrdersSection({
                           textTransform: "capitalize",
                         }}
                       >
-                        {order.payment_method === "whatsapp" ? "WhatsApp" : "Online Gateway"}
+                        {order.payment_method === "whatsapp" ? "WhatsApp" : "Historical order"}
                       </span>
                     </td>
 
@@ -2296,7 +2218,7 @@ function EnquiriesSection({
 
   const updateEnquiryStatus = async (enquiry: EnquiryItem, newStatus: string) => {
     try {
-      const res = await fetch(`${API_URL}/enquiries/${enquiry.id}/`, {
+      const res = await dashboardFetch(`${API_URL}/enquiries/${enquiry.id}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
@@ -2555,7 +2477,7 @@ function InventorySection({
     const newQty = stockEdits[product.id] ?? product.stock_quantity;
     setSavingId(product.id);
     try {
-      const res = await fetch(`${API_URL}/products/${product.slug}/update_stock/`, {
+      const res = await dashboardFetch(`${API_URL}/products/${product.slug}/update_stock/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stock_quantity: newQty }),
@@ -2745,7 +2667,7 @@ function SettingsSection({ showToast }: { showToast: (m: string) => void }) {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Store and delivery settings updated.");
+    showToast("Changes could not be saved. Store settings are managed in the deployment configuration.");
   };
 
   return (
@@ -2754,7 +2676,7 @@ function SettingsSection({ showToast }: { showToast: (m: string) => void }) {
         Store &amp; Orchard Settings
       </h2>
       <p style={{ color: "#687268", fontSize: 13, marginTop: 0, marginBottom: 24 }}>
-        Configure customer contact information, order limits, and seasonal operational preferences
+        These fields preview store preferences. Changes on this screen do not update the live storefront.
       </p>
 
       <form onSubmit={handleSave} style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -2958,13 +2880,13 @@ function ProductFormModal({
     }
 
     try {
-      let res = await fetch("/api/upload", {
+      let res = await dashboardFetch("/api/upload", {
         method: "POST",
         body: formData,
       });
 
       if (!res.ok) {
-        res = await fetch(`${API_URL}/upload/product-image/`, {
+        res = await dashboardFetch(`${API_URL}/upload/product-image/`, {
           method: "POST",
           body: formData,
         });
@@ -3046,7 +2968,7 @@ function ProductFormModal({
       const url = initialData ? `${API_URL}/products/${initialData.slug}/` : `${API_URL}/products/`;
       const method = initialData ? "PUT" : "POST";
 
-      const res = await fetch(url, {
+      const res = await dashboardFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -3482,7 +3404,7 @@ function ProductFormModal({
                   <input
                     type="file"
                     multiple
-                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    accept="image/png,image/jpeg,image/webp"
                     onChange={handleDeviceUpload}
                     disabled={uploading}
                     style={{ display: "none" }}
@@ -3733,7 +3655,7 @@ function OrderDetailsModal({
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}/orders/${order.id}/`, {
+      const res = await dashboardFetch(`${API_URL}/orders/${order.id}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -3918,7 +3840,7 @@ function OrderDetailsModal({
             <div>
               <span style={{ color: "#687268", fontSize: 11 }}>Payment Channel:</span>
               <div style={{ fontWeight: 700, color: order.payment_method === "whatsapp" ? "#15803d" : "#1d4ed8", textTransform: "capitalize" }}>
-                {order.payment_method === "whatsapp" ? "WhatsApp Direct" : "Online Gateway"}
+                {order.payment_method === "whatsapp" ? "WhatsApp Direct" : "Historical order"}
               </div>
             </div>
           </div>
@@ -4129,7 +4051,7 @@ function EnquiryDetailsModal({
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch(`${API_URL}/enquiries/${enquiry.id}/`, {
+      const res = await dashboardFetch(`${API_URL}/enquiries/${enquiry.id}/`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status, notes }),

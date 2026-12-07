@@ -1,0 +1,23 @@
+.track{position:relative;background:#16392e;color:#fff5de}
+.track[data-motion=true]{min-height:235svh}
+.stage{position:sticky;top:var(--preview-header,0px);min-height:calc(100svh - var(--preview-header,0px));display:grid;align-items:center;background:radial-gradient(ellipse at 74% 49%,#466443 0,#233f30 40%,#102e27 77%);overflow:hidden}
+.inner{width:min(1200px,90%);margin:auto;display:grid;grid-template-columns:1fr 1.12fr;align-items:center;padding:44px 0}
+.copy{position:relative;z-index:1}
+.copy img{object-fit:contain}
+.copy p{color:#ecd297;font-size:.9rem;letter-spacing:.08em;margin:1rem 0}
+.copy h1{font-family:var(--font-serif),Georgia,serif;font-size:clamp(2.8rem,6.8vw,7rem);line-height:1.12;color:inherit;margin:0 0 1rem;letter-spacing:-.035em}
+.copy span{font-size:clamp(1rem,1.5vw,1.24rem)}
+.links,.controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:1.6rem}
+.links a,.controls button{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.links a:first-child,.controls button{background:#f2d69c;color:#17392e;border-radius:30px;padding:10px 19px;text-decoration:none;font-weight:650;border:0}
+.links a:last-child{color:inherit;text-underline-offset:5px}
+.scene{aspect-ratio:1;position:relative;min-width:0;background:radial-gradient(ellipse 26% 4% at 50% 86%,#081b154a,transparent)}
+.photo{position:absolute;inset:7%;width:86%;height:86%;object-fit:cover;border-radius:48% 48% 4px 4px}
+.fallback{text-align:center;color:#fff5de;padding:0 12px 12px}
+.viewer{background:radial-gradient(ellipse at 50% 40%,#57704e,#19392c);padding:12px}
+.viewer .scene{max-height:420px;margin:auto;cursor:grab}
+.controls{justify-content:center;margin:2px 0 9px}
+@media(max-width:730px){.inner{grid-template-columns:1fr;padding:12px 0 28px}.scene{grid-row:1;width:min(85vw,45svh);margin:auto}.copy img{width:76px;height:50px}.copy h1{font-size:clamp(2.35rem,9vw,3.8rem)}.copy p{margin:.4rem 0}.links{margin-top:1rem}.track[data-motion=true]{min-height:175svh}.viewer .scene{width:100%}}
+@media(prefers-reduced-motion:reduce){.track[data-motion=true]{min-height:0}.stage{position:relative;top:0}}
+
+@media(max-height:540px){.track[data-motion=true]{min-height:0}.stage{position:relative;top:0}}

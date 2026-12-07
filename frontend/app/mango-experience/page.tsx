@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import OrchardFilm from "@/components/OrchardFilm";
 import Link from "next/link";
 import { useStore } from "@/components/StoreProvider";
 import { Sparkles, ArrowRight, ShieldCheck, Truck, RotateCcw, Check, ShoppingBag } from "lucide-react";
@@ -9,40 +10,6 @@ import { Sparkles, ArrowRight, ShieldCheck, Truck, RotateCcw, Check, ShoppingBag
 // ─────────────────────────────────────────────────────────────
 // CONFIGURATION & DATA
 // ─────────────────────────────────────────────────────────────
-const TOTAL_FRAMES = 240;
-const FRAME_PATH = (n: number) => `/images/mango/${n}.webp`;
-
-const SECTIONS = [
-  {
-    range: [0.0, 0.22],
-    tag: "GI Tagged · Devgad & Ratnagiri",
-    title: "Shiv Samarth Hapus",
-    subtitle: "Pure Konkan sunshine. Hand-picked at peak ripeness.",
-    align: "left" as const,
-  },
-  {
-    range: [0.25, 0.48],
-    tag: "Natural Aroma & Flavor",
-    title: "Bursting With Fresh Mango.",
-    subtitle: "Sun-drenched Alphonso mangoes, nurtured by laterite soil and sea breezes.",
-    align: "right" as const,
-  },
-  {
-    range: [0.51, 0.73],
-    tag: "Nature's Energy Boost",
-    title: "Vitamin-Rich Refreshment.",
-    subtitle: "Packed with vitamins A & C, vital enzymes, and liquid gold vitality.",
-    align: "left" as const,
-  },
-  {
-    range: [0.76, 0.98],
-    tag: "100% Authentic Origin",
-    title: "Pure Fruit. Zero Concentrate.",
-    subtitle: "Cold-packed within hours of harvest. No chemicals, no added sugar, zero preservatives.",
-    align: "right" as const,
-  },
-];
-
 const STATS = [
   { label: "Pure Pulp", val: "100%" },
   { label: "Added Sugar", val: "0g" },
@@ -237,338 +204,6 @@ function ExperienceNavbar({ scrolled }: { scrolled: boolean }) {
 
 // ─────────────────────────────────────────────────────────────
 // CANVAS 3D ENGINE
-// ─────────────────────────────────────────────────────────────
-function Mango3DCanvas({
-  scrollProgress,
-}: {
-  scrollProgress: ReturnType<typeof useScroll>["scrollYProgress"];
-}) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const imagesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
-  const currentFrameRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
-  const [loadPct, setLoadPct] = useState(0);
-  const [ready, setReady] = useState(false);
-
-  // Draw frame with responsive centered cover fit
-  const renderFrame = useCallback((frameIndex: number) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Retrieve exact or nearest loaded frame
-    let img = imagesRef.current[frameIndex];
-    if (!img || !img.complete || img.naturalWidth === 0) {
-      for (let offset = 1; offset < 25; offset++) {
-        const prev = imagesRef.current[frameIndex - offset];
-        if (prev && prev.complete && prev.naturalWidth > 0) {
-          img = prev;
-          break;
-        }
-        const next = imagesRef.current[frameIndex + offset];
-        if (next && next.complete && next.naturalWidth > 0) {
-          img = next;
-          break;
-        }
-      }
-    }
-
-    if (!img || !img.complete || img.naturalWidth === 0) return;
-
-    const cw = canvas.width;
-    const ch = canvas.height;
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
-
-    // Cover calculation
-    const scale = Math.max(cw / iw, ch / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const dx = (cw - dw) / 2;
-    const dy = (ch - dh) / 2;
-
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, dx, dy, dw, dh);
-  }, []);
-
-  // Responsive canvas resize (devicePixelRatio aware)
-  const resizeCanvas = useCallback(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
-
-    renderFrame(currentFrameRef.current);
-  }, [renderFrame]);
-
-  // Preload frames in progressive priority tiers
-  useEffect(() => {
-    let loadedCount = 0;
-    const imgs: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES).fill(null);
-
-    const loadSingle = (index: number, onDone?: () => void) => {
-      const img = new Image();
-      img.src = FRAME_PATH(index + 1);
-      img.onload = () => {
-        imgs[index] = img;
-        imagesRef.current[index] = img;
-        loadedCount++;
-        setLoadPct(Math.round((loadedCount / TOTAL_FRAMES) * 100));
-
-        if (index === 0) {
-          renderFrame(0);
-          setReady(true);
-        }
-        if (onDone) onDone();
-      };
-      img.onerror = () => {
-        loadedCount++;
-        if (onDone) onDone();
-      };
-    };
-
-    // Tier 1: First 15 frames immediately
-    for (let i = 0; i < Math.min(15, TOTAL_FRAMES); i++) {
-      loadSingle(i);
-    }
-
-    // Tier 2: Sample every 4th frame for early scrub responsiveness
-    const step = 4;
-    for (let i = 15; i < TOTAL_FRAMES; i += step) {
-      loadSingle(i);
-    }
-
-    // Tier 3: Fill in all remaining frames with light interval
-    const timeout = setTimeout(() => {
-      for (let i = 0; i < TOTAL_FRAMES; i++) {
-        if (!imgs[i]) {
-          loadSingle(i);
-        }
-      }
-    }, 400);
-
-    return () => clearTimeout(timeout);
-  }, [renderFrame]);
-
-  // Window resize listener
-  useEffect(() => {
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    return () => window.removeEventListener("resize", resizeCanvas);
-  }, [resizeCanvas]);
-
-  // Connect scrollProgress to RAF canvas frame draw
-  useEffect(() => {
-    const unsub = scrollProgress.on("change", (latest) => {
-      const target = Math.min(
-        TOTAL_FRAMES - 1,
-        Math.max(0, Math.floor(latest * (TOTAL_FRAMES - 1)))
-      );
-      if (target === currentFrameRef.current) return;
-      currentFrameRef.current = target;
-
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        renderFrame(target);
-      });
-    });
-
-    return () => {
-      unsub();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [scrollProgress, renderFrame]);
-
-  return (
-    <>
-      {/* Subtle loader pill */}
-      <AnimatePresence>
-        {!ready && (
-          <motion.div
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.5 }}
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 40,
-              background: "#0c0804",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 16,
-            }}
-          >
-            <motion.div
-              animate={{ rotate: [0, 10, -10, 0], scale: [1, 1.1, 1] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-              style={{ fontSize: 52 }}
-            >
-              🥭
-            </motion.div>
-            <div style={{ textAlign: "center" }}>
-              <p
-                style={{
-                  color: "#FFB74D",
-                  fontSize: 13,
-                  fontWeight: 700,
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  marginBottom: 8,
-                }}
-              >
-                Loading 3D Visuals
-              </p>
-              <div
-                style={{
-                  width: 200,
-                  height: 4,
-                  borderRadius: 99,
-                  background: "rgba(255,255,255,0.1)",
-                  overflow: "hidden",
-                }}
-              >
-                <motion.div
-                  style={{
-                    height: "100%",
-                    width: `${loadPct}%`,
-                    background: "linear-gradient(90deg, #FFB74D, #F57C00)",
-                    borderRadius: 99,
-                  }}
-                />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <canvas
-        ref={canvasRef}
-        style={{
-          display: "block",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          pointerEvents: "none",
-          imageRendering: "auto",
-          WebkitBackfaceVisibility: "hidden",
-          transform: "translateZ(0)",
-        }}
-      />
-    </>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// INDIVIDUAL TEXT OVERLAY COMPONENT
-// ─────────────────────────────────────────────────────────────
-function TextSection({
-  section,
-  scrollYProgress,
-}: {
-  section: (typeof SECTIONS)[0];
-  scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"];
-}) {
-  const [start, end] = section.range;
-  const pad = (end - start) * 0.22;
-
-  const opacity = useTransform(
-    scrollYProgress,
-    [start, start + pad, end - pad, end],
-    [0, 1, 1, 0]
-  );
-
-  const y = useTransform(
-    scrollYProgress,
-    [start, start + pad, end - pad, end],
-    [40, 0, 0, -40]
-  );
-
-  const isLeft = section.align === "left";
-
-  return (
-    <motion.div
-      style={{
-        opacity,
-        y,
-        position: "absolute",
-        top: "50%",
-        transform: "translateY(-50%)",
-        ...(isLeft ? { left: "min(6vw, 64px)" } : { right: "min(6vw, 64px)" }),
-        maxWidth: 520,
-        textAlign: isLeft ? "left" : "right",
-        pointerEvents: "none",
-        zIndex: 20,
-      }}
-    >
-      {/* Category Pill */}
-      <span
-        style={{
-          display: "inline-block",
-          padding: "6px 14px",
-          borderRadius: 999,
-          background: "rgba(12, 8, 4, 0.65)",
-          backdropFilter: "blur(12px)",
-          border: "1px solid rgba(255, 183, 77, 0.4)",
-          color: "#FFD54F",
-          fontSize: 11,
-          fontWeight: 800,
-          letterSpacing: "0.16em",
-          textTransform: "uppercase",
-          marginBottom: 16,
-          boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
-        }}
-      >
-        {section.tag}
-      </span>
-
-      {/* Main Title */}
-      <h2
-        style={{
-          fontFamily: "'Playfair Display', serif",
-          fontSize: "clamp(2.4rem, 5vw, 4.2rem)",
-          fontWeight: 800,
-          color: "#FFF5E6",
-          lineHeight: 1.05,
-          letterSpacing: "-0.02em",
-          margin: 0,
-          textShadow: "0 4px 30px rgba(0,0,0,0.85), 0 2px 10px rgba(0,0,0,0.6)",
-        }}
-      >
-        {section.title}
-      </h2>
-
-      {/* Subtitle */}
-      {section.subtitle && (
-        <p
-          style={{
-            marginTop: 14,
-            fontSize: "clamp(1rem, 1.8vw, 1.25rem)",
-            color: "rgba(255, 245, 230, 0.88)",
-            lineHeight: 1.55,
-            fontWeight: 400,
-            textShadow: "0 2px 14px rgba(0,0,0,0.9)",
-          }}
-        >
-          {section.subtitle}
-        </p>
-      )}
-    </motion.div>
-  );
-}
-
-// ─────────────────────────────────────────────────────────────
-// STATS BAR
 // ─────────────────────────────────────────────────────────────
 function StatsBar() {
   return (
@@ -1188,7 +823,7 @@ function ExperienceFooter() {
           paddingTop: 20,
           borderTop: "1px solid rgba(255, 255, 255, 0.05)",
           textAlign: "center",
-          color: "rgba(255, 245, 230, 0.3)",
+          color: "rgba(255, 245, 230, 0.65)",
           fontSize: 12,
         }}
       >
@@ -1202,7 +837,6 @@ function ExperienceFooter() {
 // ROOT COMPONENT
 // ─────────────────────────────────────────────────────────────
 export default function MangoExperiencePage() {
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
   // Global scroll listener for navbar background
@@ -1214,118 +848,25 @@ export default function MangoExperiencePage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // useScroll on sticky scroll track
-  const { scrollYProgress } = useScroll({
-    target: scrollContainerRef,
-    offset: ["start start", "end end"],
-  });
-
   return (
     <div
       style={{
         background: "#0c0804",
         color: "#FFF5E6",
         minHeight: "100vh",
+        overflowX: "clip",
         position: "relative",
       }}
     >
       <ExperienceNavbar scrolled={scrolled} />
 
-      {/* ── STICKY SCROLL CONTAINER ──
-          450vh allows for plenty of smooth scrolling room.
-          Sticky child is 100vh high and pinned to top: 0.
-      */}
-      <div
-        ref={scrollContainerRef}
-        style={{
-          height: "450vh",
-          position: "relative",
-        }}
-      >
-        <div
-          style={{
-            position: "sticky",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100vh",
-            overflow: "hidden",
-            background: "#0c0804",
-          }}
-        >
-          {/* Top & Bottom Cinematic Vignette */}
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-              zIndex: 10,
-              background:
-                "linear-gradient(180deg, rgba(12,8,4,0.65) 0%, transparent 18%, transparent 82%, rgba(12,8,4,0.85) 100%)",
-            }}
-          />
-
-          {/* 3D Canvas Visuals */}
-          <Mango3DCanvas scrollProgress={scrollYProgress} />
-
-          {/* Four Dynamic Text Overlays */}
-          {SECTIONS.map((section, idx) => (
-            <TextSection
-              key={idx}
-              section={section}
-              scrollYProgress={scrollYProgress}
-            />
-          ))}
-
-          {/* Scroll Down Hint (fades out early) */}
-          <motion.div
-            style={{
-              position: "absolute",
-              bottom: 30,
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 25,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 6,
-              color: "rgba(255, 245, 230, 0.6)",
-              fontSize: 11,
-              letterSpacing: "0.2em",
-              textTransform: "uppercase",
-              fontWeight: 700,
-              opacity: useTransform(scrollYProgress, [0, 0.08], [1, 0]),
-              pointerEvents: "none",
-            }}
-          >
-            <span>Scroll to Rotate 3D</span>
-            <motion.div
-              animate={{ y: [0, 6, 0] }}
-              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-            >
-              ↓
-            </motion.div>
-          </motion.div>
-        </div>
-      </div>
-
-      {/* ── BELOW-FOLD CONTENT ── */}
-      <div
-        style={{
-          position: "relative",
-          zIndex: 10,
-          background: "linear-gradient(180deg, #0c0804 0%, #120b06 50%, #080503 100%)",
-        }}
-      >
-        <section style={{ padding: "80px 24px 40px" }}>
-          <StatsBar />
-        </section>
+      <OrchardFilm extended />
+      <StatsBar />
 
         <DetailsSection />
         <FreshnessSection />
         <BuyNowSection />
         <ExperienceFooter />
-      </div>
     </div>
   );
 }

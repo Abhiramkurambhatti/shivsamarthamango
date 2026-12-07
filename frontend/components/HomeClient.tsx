@@ -1,21 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Leaf, ShieldCheck, Award, Sprout, MapPin, Sparkles } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
+import VarietyVisual from "./VarietyVisual";
 import ProductCard from "@/components/ProductCard";
-import Hero3DScrollytelling from "@/components/Hero3DScrollytelling";
-import PetiCustomizer from "@/components/PetiCustomizer";
+import Hero3DScrollytelling from "./Hero3DScrollytelling";
+import BrandPreloader from "./BrandPreloader";
+import MangoPreview from "./MangoPreview";
+import OrchardFilm from "./OrchardFilm";
+import PetiArrival from "@/components/PetiArrival";
+
+import PetiCustomizer, { type PetiOption } from "@/components/PetiCustomizer";
 import PincodeEstimator from "@/components/PincodeEstimator";
-import MangoComparison from "@/components/MangoComparison";
+import MangoComparison, { type GuideEntry } from "@/components/MangoComparison";
 import CustomerReviews from "@/components/CustomerReviews";
 import { translations, Language } from "@/lib/translations";
 
-export default function HomeClient({ products }: { products: any[] }) {
+export default function HomeClient({ products, packs, guides, preview }: { preview?:boolean; products: any[]; packs: PetiOption[]; guides: GuideEntry[] }) {
   const s = useStore();
   const lang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[lang];
   const isMr = lang === "mr";
+
+  const [selectedSlug, selectVariety] = useState("payri");
+  const varietyOrder = ["payri", "devgad-hapus-alphonso", "ratna", "kesar-mango"];
+  const varieties = products.slice().sort((a, b) => {
+    const rank = (slug: string) => varietyOrder.includes(slug) ? varietyOrder.indexOf(slug) : varietyOrder.length;
+    return rank(a.slug) - rank(b.slug);
+  });
+  const selected = varieties.find(p => p.slug === selectedSlug) ?? varieties[0];
 
   const dignitariesList = [
     {
@@ -32,6 +47,7 @@ export default function HomeClient({ products }: { products: any[] }) {
     },
     {
       img: "/images/trust-mohol.jpg",
+      groupPortrait: true,
       name: t.dignitaries.dignitary3Name,
       role: t.dignitaries.dignitary3Role,
       desc: t.dignitaries.dignitary3Desc,
@@ -45,54 +61,77 @@ export default function HomeClient({ products }: { products: any[] }) {
   ];
 
   const galleryPreview = [
-    { img: "/images/gallery-1.jpg", caption: t.gallery.c1 },
-    { img: "/images/gallery-2.jpg", caption: t.gallery.c2 },
-    { img: "/images/gallery-3.jpg", caption: t.gallery.c3 },
-    { img: "/images/gallery-4.jpg", caption: t.gallery.c4 },
-    { img: "/images/gallery-5.jpg", caption: t.gallery.c5 },
-    { img: "/images/gallery-6.jpg", caption: t.gallery.c6 },
+    { img: "/images/gallery-edited/4-400.webp", caption: t.gallery.c1 },
+    { img: "/images/gallery-edited/11-400.webp", caption: t.gallery.c2 },
+    { img: "/images/gallery-edited/2-400.webp", caption: t.gallery.c3 },
+    { img: "/images/gallery-edited/22-400.webp", caption: t.gallery.c4 },
+    { img: "/images/gallery-edited/3-400.webp", caption: t.gallery.c5 },
+    { img: "/images/gallery-edited/30-400.webp", caption: t.gallery.c6 },
   ];
 
   return (
     <main>
-      {/* 1. HERO 3D SCROLLYTELLING INTERACTIVE EXPERIENCE DIRECTLY ON HOMEPAGE */}
-      <Hero3DScrollytelling />
-
-      {/* 2. ORCHARD TRUST & TERROIR STRIP */}
-      <div style={{ background: "var(--surface)", borderBottom: "1px solid var(--line)", padding: "24px 0" }}>
-        <div className="container">
-          <div className="trustbar" style={{ marginTop: 0 }}>
-            <div className="trust">
-              <MapPin size={22} color="var(--gold)" />
-              <span>{t.hero.trust1}</span>
-            </div>
-            <div className="trust">
-              <Leaf size={22} color="var(--green)" />
-              <span>{t.hero.trust2}</span>
-            </div>
-            <div className="trust">
-              <Sprout size={22} color="var(--gold)" />
-              <span>{t.hero.trust3}</span>
-            </div>
-            <div className="trust">
-              <Award size={22} color="var(--green)" />
-              <span>{t.hero.trust4}</span>
-            </div>
-          </div>
-        </div>
+      <BrandPreloader />
+      {preview ? <MangoPreview mr={isMr}/> : <OrchardFilm />}
+      <div className="orchard-seals">
+        <ul className="container">
+          {([{icon:MapPin,label:t.hero.trust1},{icon:Leaf,label:t.hero.trust2},{icon:Sprout,label:t.hero.trust3},{icon:Award,label:t.hero.trust4}]).map(({icon:Icon,label}) => {
+            return <li key={label}><span aria-hidden="true"><Icon size={25} strokeWidth={1.7}/></span>{label}</li>;
+          })}
+        </ul>
       </div>
 
-      {/* 3. INTERACTIVE PETI CUSTOMIZER & UNBOXING SELECTOR */}
-      <section className="section" style={{ background: "var(--bg)", paddingTop: 50, paddingBottom: 50 }}>
-        <div className="container">
-          <PetiCustomizer />
+      <section id="founder-story" className="packing-founder" aria-labelledby="founder-heading">
+        <div className="container founder-spread">
+          <figure>
+            <img loading="lazy" decoding="async" width="1200" height="1600" src="/images/founder-orchard.jpg" alt={isMr ? "बागेत आंबे पाहताना संस्थापक" : "The founder inspecting mangoes in the orchard"} />
+            <figcaption><strong>{t.founder.founderTitle}</strong><span>{t.founder.farmTitle}</span></figcaption>
+          </figure>
+          <div className="founder-letter">
+            <h2 id="founder-heading">{t.founder.eyebrow}</h2>
+            <blockquote>“{t.founder.quote}”</blockquote>
+            <Link href="/story">{t.hero.storyBtn} <ArrowRight size={17} /></Link>
+          </div>
         </div>
       </section>
 
-      {/* 4. PINCODE DELIVERY ESTIMATOR STRIP */}
-      <section style={{ background: "var(--surface)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)", padding: "32px 0" }}>
-        <div className="container" style={{ maxWidth: 860 }}>
-          <PincodeEstimator />
+
+
+      <Hero3DScrollytelling />
+
+      {/* 7. PRODUCTS CATALOG */}
+      <section className="section" id="products-catalog">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <div className="eyebrow">{t.products.eyebrow}</div>
+              <h2>{isMr ? "तुमचा आंबा निवडा" : "Choose your mangoes"}</h2>
+              <p>{t.products.lead}</p>
+            </div>
+            <Link className="btn secondary" href="/shop">
+              {t.products.viewAll} <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="packing-options" role="group" aria-label={isMr ? "आंब्याचे प्रकार" : "Mango varieties"}>
+            {varieties.map(p => (
+              <button type="button" key={p.slug} aria-pressed={selected?.slug === p.slug} onClick={() => selectVariety(p.slug)}>
+                <span className="cultivar-thumb"><VarietyVisual p={p} mr={isMr} /></span>
+                <strong>{isMr ? p.name_mr || p.name : p.name}</strong>
+                {p.available_units?.includes("dozen") && <span>₹{Number(p.unit_prices?.dozen || Math.round(Number(p.price) * .6)).toLocaleString("en-IN")} / {isMr ? "डझन" : "dozen"}</span>}
+              </button>
+            ))}
+          </div>
+          {selected && <ProductCard key={selected.slug} p={selected} packingTable />}
+        </div>
+      </section>
+
+      <PetiArrival mr={isMr} />
+
+      {/* 3. INTERACTIVE PETI CUSTOMIZER & UNBOXING SELECTOR */}
+      <section id="build-your-peti" tabIndex={-1} className="section" style={{ scrollMarginTop: 85, background: "var(--bg)", paddingTop: 50, paddingBottom: 50 }}>
+        <div className="container">
+          <PetiCustomizer packs={packs} delivery={<PincodeEstimator />} />
         </div>
       </section>
 
@@ -108,7 +147,7 @@ export default function HomeClient({ products }: { products: any[] }) {
           <div className="dignitary-grid">
             {dignitariesList.map((d, idx) => (
               <div key={idx} className="dignitary-card">
-                <div className="dignitary-img">
+                <div className={d.groupPortrait ? "dignitary-img group-portrait" : "dignitary-img"}>
                   <img src={d.img} alt={d.name} />
                 </div>
                 <div className="dignitary-body">
@@ -122,110 +161,17 @@ export default function HomeClient({ products }: { products: any[] }) {
         </div>
       </section>
 
-      {/* 6. DEDICATED FOUNDER STORY SECTION ("माझे मनोगत") */}
-      <section className="section founder-section" id="founder-story">
-        <div className="container">
-          <div className="founder-grid">
-            <div className="founder-photo-card">
-              <div className="founder-photo-wrapper">
-                <img src="/images/founder.jpg" alt="Founder - Shiv Samarth Hapus" />
-              </div>
-              <div style={{ textAlign: "center", marginTop: 14 }}>
-                <h3 style={{ margin: "0 0 4px", fontSize: 19, fontFamily: "'Playfair Display', serif", color: "var(--ink)" }}>
-                  {t.founder.founderTitle}
-                </h3>
-                <p style={{ margin: 0, fontSize: 13, color: "var(--muted)", fontWeight: 500 }}>
-                  {t.founder.farmTitle}
-                </p>
-              </div>
-
-              <div className="founder-stats-strip">
-                <div className="founder-stat-item">
-                  <strong>{t.founder.stat1Val}</strong>
-                  <span>{t.founder.stat1Lbl}</span>
-                </div>
-                <div className="founder-stat-item">
-                  <strong>{t.founder.stat2Val}</strong>
-                  <span>{t.founder.stat2Lbl}</span>
-                </div>
-                <div className="founder-stat-item">
-                  <strong>{t.founder.stat3Val}</strong>
-                  <span>{t.founder.stat3Lbl}</span>
-                </div>
-                <div className="founder-stat-item">
-                  <strong>{t.founder.stat4Val}</strong>
-                  <span>{t.founder.stat4Lbl}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="founder-story-content">
-              <div className="eyebrow">{t.founder.eyebrow}</div>
-              <h2 className="serif" style={{ fontSize: "clamp(28px, 3.5vw, 40px)", lineHeight: 1.18, margin: "10px 0 14px", color: "var(--green)" }}>
-                {t.founder.title}
-              </h2>
-              <p style={{ fontSize: 16, color: "var(--gold)", fontWeight: 700, margin: "0 0 20px" }}>
-                {t.founder.subtitle}
-              </p>
-
-              <p>{t.founder.p1}</p>
-              <p>{t.founder.p2}</p>
-              <p>{t.founder.p3}</p>
-              <p>{t.founder.p4}</p>
-              <p>{t.founder.p5}</p>
-              <p>{t.founder.p6}</p>
-
-              <div className="founder-quote-box">
-                "{t.founder.quote}"
-              </div>
-
-              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 24, alignItems: "center" }}>
-                <Link className="btn gold" href="/shop">
-                  {t.hero.shopBtn} <ArrowRight size={16} />
-                </Link>
-                <Link className="btn secondary" href="/story">
-                  {isMr ? "सविस्तर प्रवास वाचा" : "Read Complete Journey"} <ArrowRight size={16} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. PRODUCTS CATALOG */}
-      <section className="section" id="products-catalog">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <div className="eyebrow">{t.products.eyebrow}</div>
-              <h2>{t.products.title}</h2>
-              <p>{t.products.lead}</p>
-            </div>
-            <Link className="btn secondary" href="/shop">
-              {t.products.viewAll} <ArrowRight size={16} />
-            </Link>
-          </div>
-
-          <div className="product-grid">
-            {products.slice(0, 4).map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 8. DEVGAD VS OTHER MANGOES COMPARISON GUIDE */}
-      <MangoComparison />
+      <MangoComparison guides={guides} />
 
       {/* 9. ORGANIC FARMING & NATURAL PRACTICES */}
-      <section className="section" style={{ background: "var(--surface)", borderTop: "1px solid var(--line)" }}>
-        <div className="container">
+      <section className="section" id="naringre-orchard">
+        <div className="container" id="orchard-practices">
           <div className="section-head-center">
             <div className="eyebrow">{t.farming.eyebrow}</div>
             <h2>{t.farming.title}</h2>
             <p>{t.farming.lead}</p>
           </div>
-
           <div className="farming-grid">
             <div className="farming-card">
               <div className="farming-card-header">
@@ -300,6 +246,10 @@ export default function HomeClient({ products }: { products: any[] }) {
         </div>
       </section>
 
+
+
+
+
       {/* 10. CUSTOMER REVIEWS & VERIFIED TESTIMONIALS */}
       <CustomerReviews />
 
@@ -357,7 +307,7 @@ export default function HomeClient({ products }: { products: any[] }) {
           <div className="gallery-grid">
             {galleryPreview.map((item, idx) => (
               <div key={idx} className="gallery-card">
-                <img src={item.img} alt={item.caption} />
+                <img src={item.img} alt={item.caption} loading="lazy" decoding="async" />
                 <p>{item.caption}</p>
               </div>
             ))}

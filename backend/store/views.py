@@ -1,8 +1,15 @@
 from rest_framework import viewsets, generics, status
 from rest_framework.decorators import api_view, permission_classes, action
 from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.decorators import throttle_classes
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.response import Response
-from django.db import transaction
+from django.db import transaction, IntegrityError
+from django.db.models import F
+from django.utils.crypto import salted_hmac
+from rest_framework.exceptions import ValidationError
+from .checkout import reserve_items
+import json
 from django.db.models import Sum, Count, Q
 from django.conf import settings
 from django.utils import timezone
@@ -13,11 +20,40 @@ import calendar
 import os
 import uuid
 
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.decorators import authentication_classes
+from .homepage_admin import DashboardAuthentication
+
+DASHBOARD_AUTH = [DashboardAuthentication, SessionAuthentication]
+
 from .models import Product, Order, Enquiry
 from .serializers import ProductSerializer, OrderSerializer, EnquirySerializer
 
 
-class ProductViewSet(viewsets.ModelViewSet):
+class LoginThrottle(AnonRateThrottle):
+    scope = "dashboard_login"
+    rate = "10/min"
+
+
+class SubmissionThrottle(AnonRateThrottle):
+    scope = "customer_submission"
+    rate = "30/min"
+
+
+class StoreViewSet(viewsets.ModelViewSet):
+    authentication_classes = DASHBOARD_AUTH
+    public_actions = ()
+
+    def get_throttles(self):
+        if self.action in ("create", "track"):
+            return [SubmissionThrottle()]
+        return super().get_throttles()
+
+    def get_permissions(self):
+        return [AllowAny()] if self.action in self.public_actions else [IsAdminUser()]
+
+
+class ProductViewSet(StoreViewSet):
     """
     Full CRUD ViewSet for Product Management.
     Returns active products for public users, all products for admin/management when ?all=true.
@@ -25,13 +61,13 @@ class ProductViewSet(viewsets.ModelViewSet):
     """
     serializer_class = ProductSerializer
     lookup_field = "slug"
-    permission_classes = [AllowAny]
+    public_actions = ("list", "retrieve")
 
     def get_queryset(self):
         qs = Product.objects.all()
         # If not requesting all products, default to active ones
-        show_all = self.request.query_params.get("all") == "true" or self.request.user.is_staff
-        if not show_all and self.action == "list":
+        show_all = self.request.user.is_staff
+        if not show_all:
             qs = qs.filter(is_active=True)
 
         category = self.request.query_params.get("category")
@@ -69,14 +105,14 @@ class ProductViewSet(viewsets.ModelViewSet):
             return Response({"error": "Invalid stock quantity provided."}, status=status.HTTP_400_BAD_REQUEST)
 
 
-class OrderViewSet(viewsets.ModelViewSet):
+class OrderViewSet(StoreViewSet):
     """
     Full CRUD ViewSet for Order Management.
     Supports filtering by status, payment method, date range, and customer search.
     Handles atomic stock deduction and restoration upon cancellation.
     """
     serializer_class = OrderSerializer
-    permission_classes = [AllowAny]
+    public_actions = ("create", "track")
 
     def get_queryset(self):
         qs = Order.objects.all().order_by("-created_at")
@@ -108,53 +144,73 @@ class OrderViewSet(viewsets.ModelViewSet):
 
         return qs
 
-    def perform_create(self, serializer):
-        with transaction.atomic():
-            order = serializer.save()
-            # Deduct stock for ordered items if available
-            items = order.items if isinstance(order.items, list) else []
-            for it in items:
-                prod_id = it.get("id")
-                qty = it.get("quantity") or it.get("qty", 1)
-                if prod_id and qty:
-                    try:
-                        p = Product.objects.select_for_update().get(id=prod_id)
-                        if p.stock_quantity >= qty:
-                            p.stock_quantity -= qty
-                            p.save(update_fields=["stock_quantity", "updated_at"])
-                    except Product.DoesNotExist:
-                        pass
+    @action(detail=False, methods=["post"])
+    def track(self, request):
+        order = Order.objects.filter(order_number__iexact=request.data.get("number", ""),
+                                     phone=request.data.get("phone", "")).first()
+        if not order:
+            return Response(status=404)
+        fields = ("order_number", "customer_name", "city", "status", "subtotal", "items",
+                  "courier_name", "tracking_number", "created_at")
+        return Response({key: getattr(order, key) for key in fields})
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        number = None
+        key = request.headers.get("Idempotency-Key")
+        if key:
+            try:
+                uuid.UUID(key)
+            except ValueError:
+                raise ValidationError({"detail": "Invalid checkout key."})
+            fingerprint = json.dumps(request.data, sort_keys=True)
+            number = "SSH-" + salted_hmac("checkout", key + fingerprint).hexdigest()[:20].upper()
+            existing = Order.objects.filter(order_number=number).first()
+            if existing:
+                return Response(self.get_serializer(existing).data)
+        try:
+            with transaction.atomic():
+                order = serializer.save(status="new", courier_name="", tracking_number="", order_number=number or "")
+                lines, total = reserve_items(serializer.validated_data["items"])
+                if total != serializer.validated_data["subtotal"]:
+                    raise ValidationError({"subtotal": "Prices changed. Please review your cart."})
+                order.items = lines
+                order.subtotal = total
+                order.save(update_fields=["items", "subtotal"])
+        except IntegrityError:
+            existing = Order.objects.filter(order_number=number).first() if number else None
+            if not existing:
+                raise
+            return Response(self.get_serializer(existing).data)
+        return Response(serializer.data, status=201)
+
+    @transaction.atomic
     def perform_update(self, serializer):
-        instance = serializer.instance
-        old_status = instance.status
+        order = Order.objects.select_for_update().get(pk=serializer.instance.pk)
+        serializer.instance = order
+        old_status = order.status
         new_status = serializer.validated_data.get("status", old_status)
-
-        with transaction.atomic():
-            order = serializer.save()
-
-            # If order was cancelled from an active state, restore inventory
-            if new_status == "cancelled" and old_status != "cancelled":
-                items = order.items if isinstance(order.items, list) else []
-                for it in items:
-                    prod_id = it.get("id")
-                    qty = it.get("quantity") or it.get("qty", 1)
-                    if prod_id and qty:
-                        try:
-                            p = Product.objects.select_for_update().get(id=prod_id)
-                            p.stock_quantity += qty
-                            p.save(update_fields=["stock_quantity", "updated_at"])
-                        except Product.DoesNotExist:
-                            pass
+        if old_status == "cancelled" and new_status != old_status:
+            raise ValidationError({"status": "Create a new order to reserve stock again."})
+        if new_status == "cancelled" and old_status != new_status:
+            for item in order.items:
+                pk = item.get("product_id") if item.get("reserved") else item.get("id")
+                if pk and pk > 0:
+                    Product.objects.filter(pk=pk).update(stock_quantity=F("stock_quantity") + item.get("quantity", item.get("qty", 1)))
+        serializer.save()
 
 
-class EnquiryViewSet(viewsets.ModelViewSet):
+class EnquiryViewSet(StoreViewSet):
     """
     Full CRUD ViewSet for Customer Enquiries Management.
     Supports status updates (new, in_progress, resolved), internal notes, and search.
     """
     serializer_class = EnquirySerializer
-    permission_classes = [AllowAny]
+    public_actions = ("create",)
+
+    def perform_create(self, serializer):
+        serializer.save(status="new", notes="")
 
     def get_queryset(self):
         qs = Enquiry.objects.all().order_by("-created_at")
@@ -195,17 +251,9 @@ def health(request):
     return Response({"status": "ok", "service": "Shiv Samarth Hapus API"})
 
 
-@api_view(["POST"])
-@permission_classes([AllowAny])
-def create_payment_order(request):
-    return Response({
-        "configured": False,
-        "message": "Payment gateway is not configured. Contact the site administrator."
-    }, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-
-
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@authentication_classes(DASHBOARD_AUTH)
+@permission_classes([IsAdminUser])
 def admin_summary(request):
     """
     Comprehensive Analytics API supporting:
@@ -217,8 +265,6 @@ def admin_summary(request):
     - Daily Timeline with Revenue & Volume Curves
     - Recent Orders & Enquiries
     """
-    if not (getattr(settings, "DEBUG", False) or request.user.is_staff):
-        return Response({"detail": "Authentication credentials required."}, status=status.HTTP_403_FORBIDDEN)
 
     now = timezone.now()
     today = now.date()
@@ -271,12 +317,6 @@ def admin_summary(request):
     status_counts = {}
     for st, _ in Order.STATUS_CHOICES:
         status_counts[st] = Order.objects.filter(status=st).count()
-
-    # 7. Payment Methods Breakdown
-    payment_counts = {
-        "whatsapp": Order.objects.filter(payment_method="whatsapp").count(),
-        "gateway": Order.objects.filter(payment_method="gateway").count(),
-    }
 
     # 8. Inventory & Stock Valuation
     all_products = Product.objects.all()
@@ -380,7 +420,6 @@ def admin_summary(request):
         "revenue_growth_pct": revenue_growth_pct,
         "avg_order_value": avg_order_value,
         "order_status_distribution": status_counts,
-        "payment_method_distribution": payment_counts,
         "inventory": inventory,
         "total_inventory_value": total_inventory_value,
         "low_stock_count": low_stock_count,
@@ -395,6 +434,7 @@ def admin_summary(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([LoginThrottle])
 def admin_login(request):
     """
     Authenticate admin credentials and return a signed session token.
@@ -431,6 +471,7 @@ def admin_login(request):
     login(request, user)
     token = signing.dumps({
         "user_id": user.id,
+        "session": request.session.session_key,
         "username": user.username,
         "is_staff": user.is_staff,
         "is_superuser": user.is_superuser,
@@ -447,54 +488,26 @@ def admin_login(request):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+@authentication_classes(DASHBOARD_AUTH)
+@permission_classes([IsAdminUser])
 def admin_verify(request):
-    """
-    Verify whether the provided token or session is a valid logged-in admin.
-    """
-    auth_header = request.headers.get("Authorization", "")
-    token = None
-    if auth_header.startswith("Bearer "):
-        token = auth_header.split(" ", 1)[1].strip()
-
-    if not token:
-        token = request.query_params.get("token", "")
-
-    if token:
-        try:
-            data = signing.loads(token, salt="shivsamarth-admin-auth", max_age=86400 * 7)
-            return Response({
-                "authenticated": True,
-                "username": data.get("username"),
-                "is_staff": data.get("is_staff", True),
-                "is_superuser": data.get("is_superuser", False),
-            })
-        except (signing.BadSignature, signing.SignatureExpired):
-            return Response({"authenticated": False, "error": "Session expired or invalid."}, status=status.HTTP_401_UNAUTHORIZED)
-
-    if request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
-        return Response({
-            "authenticated": True,
-            "username": request.user.username,
-            "is_staff": request.user.is_staff,
-            "is_superuser": request.user.is_superuser,
-        })
-
-    return Response({"authenticated": False}, status=status.HTTP_401_UNAUTHORIZED)
+    return Response({"authenticated": True, "username": request.user.username,
+                     "is_staff": request.user.is_staff, "is_superuser": request.user.is_superuser})
 
 
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@authentication_classes(DASHBOARD_AUTH)
+@permission_classes([IsAdminUser])
 def admin_logout(request):
-    """
-    Logs out the current admin session.
-    """
+    if request.auth:
+        request.auth.flush()
     logout(request)
     return Response({"success": True, "message": "Logged out successfully."})
 
 
 @api_view(["POST"])
-@permission_classes([AllowAny])
+@authentication_classes(DASHBOARD_AUTH)
+@permission_classes([IsAdminUser])
 def upload_product_image(request):
     """
     Direct upload endpoint for product photos from local device.
@@ -510,20 +523,32 @@ def upload_product_image(request):
     if not files:
         return Response({"error": "No file uploaded. Please select one or more images."}, status=status.HTTP_400_BAD_REQUEST)
 
-    import os, re, time, shutil
+    import shutil
+    from PIL import Image, UnidentifiedImageError
+    formats = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+    validated = []
+    for upload in files:
+        try:
+            if upload.size > 12 * 1024 * 1024:
+                raise ValueError()
+            with Image.open(upload) as photo:
+                ext = formats.get(photo.format)
+                if not ext or photo.width * photo.height > 32_000_000:
+                    raise ValueError()
+                photo.verify()
+            upload.seek(0)
+            validated.append((upload, ext))
+        except (ValueError, OSError, UnidentifiedImageError, Image.DecompressionBombError):
+            return Response({"error":"Choose a JPEG, PNG or WebP photo under 12 MB and 32 megapixels."}, status=400)
+
     saved_urls = []
     frontend_upload_dir = os.path.join(settings.BASE_DIR.parent, "frontend", "public", "uploads")
     os.makedirs(frontend_upload_dir, exist_ok=True)
     backend_media_dir = os.path.join(settings.MEDIA_ROOT, "products")
     os.makedirs(backend_media_dir, exist_ok=True)
 
-    for idx, file_obj in enumerate(files):
-        ext = os.path.splitext(file_obj.name)[1].lower()
-        if ext not in [".jpg", ".jpeg", ".png", ".webp", ".svg"]:
-            continue
-
-        safe_name = re.sub(r"[^a-zA-Z0-9_\-\.]", "_", file_obj.name)
-        filename = f"{int(time.time())}_{idx}_{safe_name}"
+    for file_obj, ext in validated:
+        filename = uuid.uuid4().hex + ext
         target_path = os.path.join(frontend_upload_dir, filename)
 
         with open(target_path, "wb+") as dest:
@@ -538,7 +563,7 @@ def upload_product_image(request):
         saved_urls.append(f"/uploads/{filename}")
 
     if not saved_urls:
-        return Response({"error": "No valid image files were processed. Supported: JPG, PNG, WebP, SVG."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"error": "No valid image files were processed. Supported: JPG, PNG, WebP."}, status=status.HTTP_400_BAD_REQUEST)
 
     return Response({
         "success": True,
@@ -547,3 +572,13 @@ def upload_product_image(request):
         "count": len(saved_urls),
     })
 
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def homepage_content(request):
+    from .models import PetiPack, HapusGuideEntry
+    return Response({
+        "packs": list(PetiPack.objects.filter(active=True).values()),
+        "guides": list(HapusGuideEntry.objects.values()),
+    })

@@ -1,0 +1,15 @@
+.tracking-lookup input[type="tel"] {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 10px 16px;
+  min-height: 44px;
+}
+
+@media (max-width: 760px) {
+  .tracking-lookup form > input[type="tel"] {
+    flex: none !important;
+  }
+}

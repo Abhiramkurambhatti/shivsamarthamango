@@ -8,6 +8,7 @@ interface ProductImageSliderProps {
   fallbackImage: string;
   alt: string;
   aspectRatio?: string;
+  showArrows?: boolean;
   showCounter?: boolean;
   autoplay?: boolean;
   autoplayInterval?: number;
@@ -18,6 +19,7 @@ export default function ProductImageSlider({
   fallbackImage,
   alt,
   aspectRatio = "4 / 3",
+  showArrows = true,
   showCounter = true,
   autoplay = true,
   autoplayInterval = 3500, // 3.5 seconds smooth cycling
@@ -216,7 +218,7 @@ export default function ProductImageSlider({
       />
 
       {/* Navigation Arrows (Visible on multiple photos) */}
-      {hasMultiple && (
+      {hasMultiple && showArrows && (
         <>
           <button
             type="button"

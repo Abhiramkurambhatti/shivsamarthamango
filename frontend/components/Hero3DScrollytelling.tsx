@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useStore } from "@/components/StoreProvider";
 import { translations, Language } from "@/lib/translations";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+
+import styles from "./AlphonsoFeature.module.css";
 
 // The full 3D mango model with splash is active from frame 95 to 240
 const START_FRAME = 95;
 const END_FRAME = 240;
 const TOTAL_FRAMES = END_FRAME - START_FRAME + 1; // 146 frames
-const HERO_POSTER_FRAME = 120; // Gorgeous centerpiece 3D mango fruit with splash
+const HERO_POSTER_FRAME = START_FRAME; // Gorgeous centerpiece 3D mango fruit with splash
 const FRAME_PATH = (n: number) => `/images/mango/${n}.webp`;
 
 export default function Hero3DScrollytelling() {
@@ -20,6 +22,9 @@ export default function Hero3DScrollytelling() {
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [nearby, setNearby] = useState(false);
+  const [chapter, setChapter] = useState(0);
+  const [still, setStill] = useState(true);
   // Indexed by relative frame offset 0 .. (TOTAL_FRAMES - 1)
   const imagesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
   const currentFrameRef = useRef(HEROFRAME_OFFSET(HERO_POSTER_FRAME));
@@ -30,10 +35,12 @@ export default function Hero3DScrollytelling() {
   }
 
   // useScroll on the track
-  const { scrollYProgress } = useScroll({
+  const { scrollYProgress: sceneProgress } = useScroll({
     target: scrollContainerRef,
     offset: ["start start", "end end"],
   });
+
+  const scrollYProgress = useTransform(sceneProgress, [0, 0.12, 0.96, 1], [0, 0, 1, 1]);
 
   // Render a specific frame with mobile-optimized portrait & desktop landscape centering
   const renderFrame = useCallback((frameIndex: number) => {
@@ -72,8 +79,6 @@ export default function Hero3DScrollytelling() {
     let targetCenterY = ih * 0.5;
 
     if (isPortrait) {
-      // On mobile portrait screens, center directly on the 3D mango fruit (natural x ≈ 840px, y ≈ 520px)
-      // and scale so the entire fruit and splash fit unobstructed
       scale = Math.max(cw / (iw * 0.68), ch / (ih * 1.08));
       targetCenterX = iw * 0.44;
       targetCenterY = ih * 0.48;
@@ -93,61 +98,77 @@ export default function Hero3DScrollytelling() {
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5); // Cap at 2.5 for mobile GPU performance
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.parentElement?.clientWidth || window.innerWidth;
+    const h = canvas.parentElement?.clientHeight || window.innerHeight;
 
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
 
     renderFrame(currentFrameRef.current);
   }, [renderFrame]);
 
-  // Preload frames in progressive tiers with priority on hero mango fruit
   useEffect(() => {
-    const imgs: (HTMLImageElement | null)[] = new Array(TOTAL_FRAMES).fill(null);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setStill(motion.matches);
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, []);
 
-    const loadSingle = (offsetIndex: number, isHero = false) => {
-      const actualFrameNum = START_FRAME + offsetIndex;
-      const img = new Image();
-      img.src = FRAME_PATH(actualFrameNum);
-      img.onload = () => {
-        imgs[offsetIndex] = img;
-        imagesRef.current[offsetIndex] = img;
-        if (isHero || offsetIndex === currentFrameRef.current) {
-          renderFrame(offsetIndex);
+  useEffect(() => {
+    if (!scrollContainerRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setNearby(entry.isIntersecting),
+      { rootMargin: "400px 0px" }
+    );
+    observer.observe(scrollContainerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!nearby || still) return;
+    const images = imagesRef.current;
+    const pending = new Map<number, HTMLImageElement>();
+    let target = currentFrameRef.current;
+
+    const loadNearby = () => {
+      for (let delta = 0; delta <= 12; delta++) {
+        for (const sign of delta === 0 ? [0] : [1, -1]) {
+          const index = target + delta * sign;
+          if (index < 0 || index >= TOTAL_FRAMES) continue;
+          if (images[index] || pending.has(index)) continue;
+          if (pending.size >= 4) return;
+          const img = new Image();
+          pending.set(index, img);
+          img.onload = () => {
+            pending.delete(index);
+            images[index] = img;
+            if (index === currentFrameRef.current) renderFrame(index);
+            loadNearby();
+          };
+          img.onerror = () => {
+            pending.delete(index);
+            loadNearby();
+          };
+          img.src = FRAME_PATH(START_FRAME + index);
         }
-      };
+      }
     };
 
-    // Priority 1: Load the hero centerpiece frame immediately
-    const heroOffset = HEROFRAME_OFFSET(HERO_POSTER_FRAME);
-    loadSingle(heroOffset, true);
-
-    // Priority 2: Immediate tier — frames around start and hero
-    for (let i = 0; i < Math.min(25, TOTAL_FRAMES); i++) {
-      loadSingle(i);
-    }
-    for (let i = Math.max(0, heroOffset - 10); i < Math.min(TOTAL_FRAMES, heroOffset + 15); i++) {
-      if (!imgs[i]) loadSingle(i);
-    }
-
-    // Priority 3: Secondary tier — sample every 2nd frame across 95 to 240
-    for (let i = 25; i < TOTAL_FRAMES; i += 2) {
-      if (!imgs[i]) loadSingle(i);
-    }
-
-    // Priority 4: Tertiary tier — load the rest smoothly in background
-    const timer = setTimeout(() => {
-      for (let i = 0; i < TOTAL_FRAMES; i++) {
-        if (!imgs[i]) loadSingle(i);
-      }
-    }, 250);
-
-    return () => clearTimeout(timer);
-  }, [renderFrame]);
+    const unsubscribe = scrollYProgress.on("change", (latest) => {
+      target = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.floor(latest * (TOTAL_FRAMES - 1))));
+      setChapter(Math.min(3, Math.floor(latest * 4)));
+      images.forEach((_, index) => { if (Math.abs(index - target) > 16) images[index] = null; });
+      loadNearby();
+    });
+    renderFrame(target);
+    loadNearby();
+    return () => {
+      unsubscribe();
+      for (const image of pending.values()) image.onload = image.onerror = null;
+    };
+  }, [scrollYProgress, renderFrame, nearby, still]);
 
   // Window resize handler
   useEffect(() => {
@@ -178,336 +199,43 @@ export default function Hero3DScrollytelling() {
     };
   }, [scrollYProgress, renderFrame]);
 
-  // Stage 1 Overlay Transform
-  const s1Opacity = useTransform(scrollYProgress, [0.0, 0.05, 0.18, 0.24], [1, 1, 1, 0]);
-  const s1Y = useTransform(scrollYProgress, [0.0, 0.05, 0.18, 0.24], [0, 0, 0, -25]);
-
-  // Stage 2 Overlay Transform
-  const s2Opacity = useTransform(scrollYProgress, [0.26, 0.33, 0.45, 0.52], [0, 1, 1, 0]);
-  const s2Y = useTransform(scrollYProgress, [0.26, 0.33, 0.45, 0.52], [25, 0, 0, -25]);
-
-  // Stage 3 Overlay Transform
-  const s3Opacity = useTransform(scrollYProgress, [0.54, 0.61, 0.72, 0.78], [0, 1, 1, 0]);
-  const s3Y = useTransform(scrollYProgress, [0.54, 0.61, 0.72, 0.78], [25, 0, 0, -25]);
-
-  // Stage 4 Overlay Transform
-  const s4Opacity = useTransform(scrollYProgress, [0.80, 0.86, 0.98, 1.0], [0, 1, 1, 0.2]);
-  const s4Y = useTransform(scrollYProgress, [0.80, 0.86, 0.98, 1.0], [25, 0, 0, -15]);
-
-  // Bottom scroll hint fades out after 12% scroll
-  const hintOpacity = useTransform(scrollYProgress, [0.0, 0.12], [1, 0]);
-
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const inset = useTransform(scrollYProgress, [0, .42], ["inset(6% 5% round 18px)", "inset(0% 0% round 0px)"]);
+  const plateOpacity = useTransform(scrollYProgress, [.77, .88], [0, 1]);
+  const plateScale = useTransform(scrollYProgress, [.77, 1], [1.085, 1.025]);
+  const plateTilt = useTransform(scrollYProgress, [.77, 1], [2, 0]);
+  const story = t.hero3D;
+  const chapters = [
+    [story.s1Title, story.s1Sub], [story.s2Title, story.s2Sub],
+    [story.s3Title, story.s3Sub], [story.s4Title, story.s4Sub],
+  ];
+  const active = still ? 0 : chapter;
 
   return (
-    <div
-      ref={scrollContainerRef}
-      style={{
-        height: "240vh",
-        position: "relative",
-        background: "linear-gradient(180deg, #180c04 0%, #2b1506 50%, #180c04 100%)",
-      }}
-    >
-      <div
-        style={{
-          position: "sticky",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100dvh",
-          minHeight: "580px",
-          overflow: "hidden",
-          background: "linear-gradient(180deg, #180c04 0%, #2b1506 50%, #180c04 100%)",
-        }}
-      >
-        {/* Instant Fallback Poster Image: Displays the 3D mango immediately with zero wait */}
-        <img
-          src={FRAME_PATH(HERO_POSTER_FRAME)}
-          alt="Shiv Samarth 3D Alphonso Mango"
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            display: "block",
-            pointerEvents: "none",
-            zIndex: 1,
-          }}
-        />
-
-        {/* Soft vignette gradient for readability */}
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            pointerEvents: "none",
-            zIndex: 10,
-            background:
-              "linear-gradient(180deg, rgba(24, 12, 4, 0.72) 0%, transparent 22%, transparent 75%, rgba(24, 12, 4, 0.92) 100%)",
-          }}
-        />
-
-        {/* High-DPI 3D Mango Canvas */}
-        <canvas
-          ref={canvasRef}
-          style={{
-            display: "block",
-            position: "absolute",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
-            transform: "translateZ(0)",
-            zIndex: 5,
-          }}
-        />
-
-        {/* ── STAGE 1 OVERLAY ── */}
-        <motion.div
-          className="hero3d-stage left"
-          style={{
-            opacity: s1Opacity,
-            y: s1Y,
-            pointerEvents: "auto",
-          }}
-        >
-          <span
-            style={{
-              display: "inline-block",
-              padding: "5px 13px",
-              borderRadius: 999,
-              background: "rgba(18, 10, 4, 0.8)",
-              border: "1px solid rgba(255, 183, 77, 0.45)",
-              color: "#FFB74D",
-              fontSize: 11,
-              fontWeight: 800,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 10,
-              backdropFilter: "blur(8px)",
-            }}
-          >
-            ✦ {t.hero3D.s1Tag}
-          </span>
-          <h1
-            style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              color: "#FFF5E6",
-              textShadow: "0 4px 24px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s1Title}
-          </h1>
-          <p
-            style={{
-              color: "rgba(255, 245, 230, 0.92)",
-              textShadow: "0 2px 12px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s1Sub}
-          </p>
-
-          <div className="hero3d-btn-row" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button
-              onClick={() => scrollToSection("products-catalog")}
-              className="btn gold"
-            >
-              {t.hero3D.skipBtn} <ArrowRight size={15} />
-            </button>
-            <button
-              onClick={() => scrollToSection("founder-story")}
-              className="btn secondary"
-              style={{
-                color: "#FFF5E6",
-                borderColor: "rgba(255, 245, 230, 0.4)",
-              }}
-            >
-              {t.hero3D.storyBtn}
-            </button>
+    <section id="alphonso-story" aria-labelledby="alphonso-title" ref={scrollContainerRef} className={styles.track}>
+      <div className={styles.stage}>
+        <motion.div className={styles.picture} style={{ clipPath: inset }}>
+          <img loading="lazy" src={FRAME_PATH(HERO_POSTER_FRAME)} alt="" />
+          <canvas ref={canvasRef} aria-hidden="true" />
+          <motion.img
+            className={styles.plate}
+            src="/images/mango-table-1800.jpg"
+            srcSet="/images/mango-table-800.jpg 800w, /images/mango-table-1800.jpg 1800w"
+            sizes="100vw"
+            loading="lazy"
+            decoding="async"
+            alt={lang === "mr" ? "ताटात मांडलेले आंबे आणि सोनेरी आंब्याच्या फोडी" : "Whole mangoes and golden cut cheeks on a steel plate"}
+            style={{ opacity: plateOpacity, scale: plateScale, rotateX: plateTilt, transformPerspective: 1100 }}
+          />
+        </motion.div>
+        <div className={styles.caption}>
+          <p className={styles.label}>{lang === "mr" ? "देवगड हापूस" : "The Devgad Alphonso"}</p>
+          <div key={active} className={styles.words}>
+            <h2 id="alphonso-title">{chapters[active][0]}</h2>
+            <p>{chapters[active][1]}</p>
           </div>
-        </motion.div>
-
-        {/* ── STAGE 2 OVERLAY ── */}
-        <motion.div
-          className="hero3d-stage right"
-          style={{
-            opacity: s2Opacity,
-            y: s2Y,
-            pointerEvents: "none",
-          }}
-        >
-          <span
-            style={{
-              display: "inline-block",
-              padding: "5px 13px",
-              borderRadius: 999,
-              background: "rgba(18, 10, 4, 0.8)",
-              border: "1px solid rgba(255, 183, 77, 0.45)",
-              color: "#FFB74D",
-              fontSize: 11,
-              fontWeight: 800,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 10,
-              backdropFilter: "blur(8px)",
-            }}
-          >
-            ✦ {t.hero3D.s2Tag}
-          </span>
-          <h2
-            style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              color: "#FFF5E6",
-              textShadow: "0 4px 24px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s2Title}
-          </h2>
-          <p
-            style={{
-              color: "rgba(255, 245, 230, 0.92)",
-              textShadow: "0 2px 12px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s2Sub}
-          </p>
-        </motion.div>
-
-        {/* ── STAGE 3 OVERLAY ── */}
-        <motion.div
-          className="hero3d-stage left"
-          style={{
-            opacity: s3Opacity,
-            y: s3Y,
-            pointerEvents: "none",
-          }}
-        >
-          <span
-            style={{
-              display: "inline-block",
-              padding: "5px 13px",
-              borderRadius: 999,
-              background: "rgba(18, 10, 4, 0.8)",
-              border: "1px solid rgba(255, 183, 77, 0.45)",
-              color: "#FFB74D",
-              fontSize: 11,
-              fontWeight: 800,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 10,
-              backdropFilter: "blur(8px)",
-            }}
-          >
-            ✦ {t.hero3D.s3Tag}
-          </span>
-          <h2
-            style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              color: "#FFF5E6",
-              textShadow: "0 4px 24px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s3Title}
-          </h2>
-          <p
-            style={{
-              color: "rgba(255, 245, 230, 0.92)",
-              textShadow: "0 2px 12px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s3Sub}
-          </p>
-        </motion.div>
-
-        {/* ── STAGE 4 OVERLAY (With CTA) ── */}
-        <motion.div
-          className="hero3d-stage right"
-          style={{
-            opacity: s4Opacity,
-            y: s4Y,
-            pointerEvents: "auto",
-          }}
-        >
-          <span
-            style={{
-              display: "inline-block",
-              padding: "5px 13px",
-              borderRadius: 999,
-              background: "rgba(18, 10, 4, 0.8)",
-              border: "1px solid rgba(255, 183, 77, 0.45)",
-              color: "#FFB74D",
-              fontSize: 11,
-              fontWeight: 800,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              marginBottom: 10,
-              backdropFilter: "blur(8px)",
-            }}
-          >
-            ✦ {t.hero3D.s4Tag}
-          </span>
-          <h2
-            style={{
-              fontFamily: "'Playfair Display', Georgia, serif",
-              color: "#FFF5E6",
-              textShadow: "0 4px 24px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s4Title}
-          </h2>
-          <p
-            style={{
-              color: "rgba(255, 245, 230, 0.92)",
-              textShadow: "0 2px 12px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.s4Sub}
-          </p>
-
-          <div className="hero3d-btn-row">
-            <button
-              onClick={() => scrollToSection("products-catalog")}
-              className="btn gold"
-            >
-              {t.hero3D.shopNow} <ArrowRight size={16} />
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Scroll Down Hint at Bottom */}
-        <motion.div
-          className="hero3d-hint"
-          style={{
-            opacity: hintOpacity,
-          }}
-        >
-          <span
-            style={{
-              color: "rgba(255, 245, 230, 0.85)",
-              fontSize: 11.5,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              textShadow: "0 2px 8px rgba(0,0,0,0.85)",
-            }}
-          >
-            {t.hero3D.scrollHint}
-          </span>
-          <motion.div
-            animate={{ y: [0, 5, 0] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-          >
-            <ChevronDown size={20} color="#FFB74D" />
-          </motion.div>
-        </motion.div>
+          <a href="#build-your-peti">{lang === "mr" ? "तुमची पेटी निवडा" : "Build your peti"} <ArrowRight size={17}/></a>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

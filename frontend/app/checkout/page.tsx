@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Gift,
@@ -26,6 +26,7 @@ export default function Checkout() {
   const s = useStore();
   const isMr = s.lang === "mr";
 
+  const [orderLink, setOrderLink] = useState("");
   const [form, setForm] = useState({
     customer_name: "",
     phone: "",
@@ -35,6 +36,11 @@ export default function Checkout() {
     pincode: "",
     notes: "",
   });
+
+  useEffect(() => {
+    const pin = sessionStorage.getItem("delivery-pin");
+    if (pin) setForm(old=>({...old,pincode:pin}));
+  }, []);
 
   // Gifting Mode State
   const [isGift, setIsGift] = useState(false);
@@ -93,17 +99,31 @@ export default function Checkout() {
     };
 
     try {
+      const body = JSON.stringify(payload);
+      const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
+      const fingerprint = Array.from(new Uint8Array(hash)).join(".");
+      const storageKey = "checkout:" + fingerprint;
+      const key = sessionStorage.getItem(storageKey) || crypto.randomUUID();
+      sessionStorage.setItem(storageKey, key);
       const r = await fetch(`${API_URL}/orders/`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+        body,
       });
 
+      if (r.status === 400) {
+        const errors = await r.json();
+        setMsg(errors.pincode ? (isMr ? "महाराष्ट्रातील वैध पिनकोड टाका." : "Enter a serviceable Maharashtra PIN code.") :
+          errors.phone ? (isMr ? "वैध मोबाईल क्रमांक टाका." : "Enter a valid Indian mobile number.") :
+          Object.values(errors).flat().join(" "));
+        return;
+      }
       if (!r.ok) {
         throw new Error(`Order request failed with status ${r.status}`);
       }
 
       const orderData = await r.json();
+      sessionStorage.removeItem(storageKey);
 
       // Format WhatsApp message with full details including product units & quantity
       const itemLines = s.cart
@@ -113,7 +133,14 @@ export default function Checkout() {
         )
         .join("\n\n");
 
-      const waMessage = encodeURIComponent(
+      const waMessage = encodeURIComponent(!isMr ? [
+        `New mango order #${orderData.order_number}`,
+        `Customer: ${form.customer_name} · ${form.phone}`,
+        form.email, `Deliver to: ${form.address}, ${form.city} ${form.pincode}`,
+        ...s.cart.map(i=>`${i.name} · ${i.unitLabel || i.unit} × ${i.qty} — ₹${(i.price*i.qty).toLocaleString("en-IN")}`),
+        form.notes, isGift ? `Gift for ${giftRecipient}, ${giftPhone}. ${giftMessage}. Hide price: ${hidePrice ? "yes" : "no"}.` : "",
+        `Total: ₹${s.total.toLocaleString("en-IN")}. Please share payment instructions.`,
+      ].filter(Boolean).join("\n") :
         `🌿 *॥ शिवसमर्थ देवगड हापूस - नवी ऑर्डर ॥*\n\n` +
         `📋 *ऑर्डर क्र:* #${orderData.order_number}\n` +
         `👤 *ग्राहक:* ${form.customer_name}\n` +
@@ -131,7 +158,9 @@ export default function Checkout() {
       );
 
       // Open WhatsApp in new tab
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`, "_blank");
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`;
+      setOrderLink(url);
+      window.open(url, "_blank", "noopener,noreferrer");
 
       // Set placed order for on-screen immediate payment instructions
       setPlacedOrder({
@@ -175,7 +204,7 @@ export default function Checkout() {
 
   // If order was successfully placed, show the Immediate Confirmation & Payment Instructions View
   if (placedOrder) {
-    const paymentScreenshotText = encodeURIComponent(
+    const paymentScreenshotText = encodeURIComponent(!isMr ? `Hello, I have paid ₹${placedOrder.total.toLocaleString("en-IN")} for order #${placedOrder.order_number}. Please check the attached payment screenshot and confirm my order.` :
       `नमस्कार! मी शिवसमर्थ देवगड हापूस ऑर्डर क्र. #${placedOrder.order_number} साठी ₹${placedOrder.total.toLocaleString("en-IN")} चे पेमेंट पूर्ण केले आहे. हा पेमेंटचा स्क्रीनशॉट सोबत जोडला आहे. कृपया ऑर्डर निश्चित करावी.`
     );
 
@@ -198,18 +227,19 @@ export default function Checkout() {
             <CheckCircle2 size={42} color="#15803d" />
           </div>
           <div className="eyebrow" style={{ color: "#16a34a" }}>
-            {isMr ? "✓ ऑर्डर यशस्वीरीत्या नोंदवली गेली!" : "✓ Order Placed Successfully!"}
+            {isMr ? "ऑर्डरचा तपशील तयार आहे" : "Order details ready"}
           </div>
           <h1 style={{ fontSize: "clamp(26px, 4vw, 38px)", margin: "8px 0 10px", color: "var(--green)" }}>
             {isMr ? "ऑर्डर क्र:" : "Order ID:"} #{placedOrder.order_number}
           </h1>
           <p className="muted" style={{ maxWidth: 640, margin: "0 auto", fontSize: 15 }}>
             {isMr
-              ? `धन्यवाद ${placedOrder.customer_name}! आपली ऑर्डर व्हॉट्सॲपवर पाठवली आहे. कृपया खालील बँक खात्यात किंवा UPI द्वारे पेमेंट पूर्ण करून स्क्रीनशॉट पाठवा.`
-              : `Thank you, ${placedOrder.customer_name}! Your order has been shared via WhatsApp. Please complete payment using the details below and share the screenshot.`}
+              ? `धन्यवाद ${placedOrder.customer_name}! ऑर्डर बागेत पाठवण्यासाठी व्हॉट्सॲपमध्ये पाठवा हे बटण दाबा. कृपया खालील बँक खात्यात किंवा UPI द्वारे पेमेंट पूर्ण करून स्क्रीनशॉट पाठवा.`
+              : `Thank you, ${placedOrder.customer_name}! Press Send in WhatsApp to share your order with the farm. Please complete payment using the details below and share the screenshot.`}
           </p>
         </div>
 
+        <a className="btn" href={orderLink} target="_blank" rel="noopener noreferrer">{isMr ? "व्हॉट्सॲपवर ऑर्डर उघडा" : "Open order in WhatsApp"}</a>
         {/* Immediate Payment Instructions Card */}
         <div
           className="content-card"
@@ -484,18 +514,18 @@ export default function Checkout() {
             <div className="form-grid">
               {fields.map(([name, label]) => (
                 <div className={`field ${name === "address" ? "full" : ""}`} key={name}>
-                  <label>{label}</label>
+                  <label htmlFor={`checkout-${name}`}>{label}</label>
                   {name === "address" ? (
-                    <textarea name={name} rows={3} value={(form as any)[name]} onChange={update} required />
+                    <textarea id={`checkout-${name}`} name={name} rows={3} value={(form as any)[name]} onChange={update} required />
                   ) : (
-                    <input name={name} value={(form as any)[name]} onChange={update} required={name !== "email"} />
+                    <input id={`checkout-${name}`} inputMode={name === "phone" ? "tel" : name === "pincode" ? "numeric" : name === "email" ? "email" : "text"} name={name} value={(form as any)[name]} onChange={update} required={name !== "email"} />
                   )}
                 </div>
               ))}
               <div className="field full">
-                <label>{isMr ? "ऑर्डरबाबत विशेष सूचना (ऐच्छिक)" : "Order Notes (optional)"}</label>
+                <label htmlFor="checkout-notes">{isMr ? "ऑर्डरबाबत विशेष सूचना (ऐच्छिक)" : "Order Notes (optional)"}</label>
                 <textarea
-                  name="notes"
+                  id="checkout-notes" name="notes"
                   rows={2}
                   placeholder={isMr ? "उदा. कॉल करून मगच पेटी द्या, गेटवर ठेवा इ." : "e.g. Ring bell, deliver in morning"}
                   value={form.notes}
@@ -539,8 +569,8 @@ export default function Checkout() {
               <div style={{ marginTop: 20, paddingTop: 18, borderTop: "1px dashed var(--gold)", display: "flex", flexDirection: "column", gap: 14 }}>
                 <div className="form-grid">
                   <div className="field">
-                    <label>{isMr ? "भेट स्वीकारणाऱ्यांचे नाव *" : "Recipient's Name *"}</label>
-                    <input
+                    <label htmlFor="gift-recipient">{isMr ? "भेट स्वीकारणाऱ्यांचे नाव *" : "Recipient's Name *"}</label>
+                    <input id="gift-recipient"
                       type="text"
                       placeholder={isMr ? "उदा. काका, मित्र, आई-बाबा" : "e.g. Uncle, Dear Friend"}
                       value={giftRecipient}
@@ -548,17 +578,17 @@ export default function Checkout() {
                     />
                   </div>
                   <div className="field">
-                    <label>{isMr ? "त्यांचा मोबाईल नंबर (ऐच्छिक)" : "Recipient's Phone (optional)"}</label>
-                    <input
-                      type="text"
+                    <label htmlFor="gift-phone">{isMr ? "त्यांचा मोबाईल नंबर (ऐच्छिक)" : "Recipient's Phone (optional)"}</label>
+                    <input id="gift-phone"
+                      type="tel"
                       placeholder={isMr ? "डिलिव्हरी समन्वयासाठी" : "For delivery coordination"}
                       value={giftPhone}
                       onChange={(e) => setGiftPhone(e.target.value)}
                     />
                   </div>
                   <div className="field full">
-                    <label>{isMr ? "आपला शुभेच्छा संदेश (Custom Greeting Note) *" : "Your Personal Greeting Message *"}</label>
-                    <textarea
+                    <label htmlFor="gift-message">{isMr ? "आपला शुभेच्छा संदेश (Custom Greeting Note) *" : "Your Personal Greeting Message *"}</label>
+                    <textarea id="gift-message"
                       rows={2}
                       placeholder={isMr ? "उदा. 'देवगड हापूसच्या सुवर्ण गोडीसह सस्नेह नमस्कार!' किंवा वाढदिवसाच्या शुभेच्छा..." : "e.g. Wishing you sweet memories with Devgad Alphonso!"}
                       value={giftMessage}
@@ -581,11 +611,11 @@ export default function Checkout() {
           </div>
 
           {/* Pincode Estimator Helper */}
-          <PincodeEstimator />
+          <PincodeEstimator onAvailable={pincode=>setForm(old=>({...old,pincode}))} />
         </div>
 
         {/* Right Column: Order Summary & Place Order */}
-        <div className="content-card" style={{ position: "sticky", top: 100 }}>
+        <div className="content-card checkout-summary">
           <h2 className="serif" style={{ fontSize: 22, margin: "0 0 16px", color: "var(--green)" }}>
             {isMr ? "ऑर्डर गोषवारा (Order Summary)" : "Order Summary"}
           </h2>

@@ -5,14 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingBag, Sun, Moon, Languages, Menu, X, Phone, MapPin, Mail, ShieldCheck, Lock, ExternalLink, ChevronRight, Instagram, Facebook } from "lucide-react";
 import styles from "./MobileNavigation.module.css";
+import CartDrawer from "./CartDrawer";
 import { useStore } from "./StoreProvider";
 import { whatsappUrl, WHATSAPP_NUMBER, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/config";
 import { translations, Language } from "@/lib/translations";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  if (pathname === "/admin-dashboard") return null;
-
   const s = useStore();
   const currentLang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[currentLang];
@@ -38,6 +37,8 @@ export function SiteHeader() {
       desktop.removeEventListener("change", closeOnDesktop);
     };
   }, [mobileMenuOpen]);
+
+  if (pathname === "/admin-dashboard") return null;
 
   const toggleLanguage = () => {
     s.setLang(isMr ? "en" : "mr");
@@ -106,26 +107,17 @@ export function SiteHeader() {
         <div className="container nav">
           {/* Brand Logo */}
           <Link className="brand" href="/" style={{ textDecoration: "none" }}>
-            <span className="brandmark">✦</span>
-            <span>
-              SHIV SAMARTH
-              <br />
-              <small style={{ fontFamily: "DM Sans", fontSize: 9, letterSpacing: ".18em", color: "var(--gold)", fontWeight: 700 }}>
-                {isMr ? "देवगड हापूस" : "DEVGAD HAPUS"}
-              </small>
-            </span>
+            <img className="header-wordmark" src="/images/brand-intro/shiv-samarth.svg" alt="शिवसमर्थ देवगड हापूस" />
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="navlinks">
+          <nav className="navlinks" aria-label={isMr ? "मुख्य नेव्हिगेशन" : "Main navigation"}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                style={{
-                  fontWeight: pathname === item.href ? 700 : 500,
-                  color: item.highlight && pathname !== item.href ? "var(--green)" : pathname === item.href ? "var(--green)" : undefined,
-                }}
+                aria-current={pathname === item.href ? "page" : undefined}
+                className={item.highlight ? "nav-shop" : undefined}
               >
                 {item.label}
               </Link>
@@ -163,10 +155,7 @@ export function SiteHeader() {
             </button>
 
             {/* Cart Icon & Count */}
-            <Link className="iconbtn" href="/cart" aria-label="Cart" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 700, padding: "8px 11px" }}>
-              <ShoppingBag size={15} />
-              <span>{s.count}</span>
-            </Link>
+            <CartDrawer />
 
             {/* Admin Badge (Desktop) */}
             <Link
@@ -273,6 +262,7 @@ export function SiteHeader() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => menu.current?.close()}
                     style={{
                       padding: "12px 16px",
@@ -312,7 +302,7 @@ export function SiteHeader() {
                 target="_blank"
                 rel="noreferrer"
                 style={{
-                  background: "#1c9b58",
+                  background: "#157541",
                   color: "#fff",
                   padding: "11px 16px",
                   borderRadius: 12,
@@ -388,7 +378,7 @@ export function SiteHeader() {
                     gap: 6,
                     padding: "8px 10px",
                     borderRadius: 10,
-                    background: "#1877F2",
+                    background: "#1767cf",
                     color: "#fff",
                     fontSize: 12,
                     fontWeight: 700,
@@ -412,9 +402,8 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname === "/admin-dashboard") return null;
-
   const s = useStore();
+  if (pathname === "/admin-dashboard") return null;
   const currentLang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[currentLang];
   const isMr = currentLang === "mr";
@@ -498,7 +487,7 @@ export function SiteFooter() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  background: "#1c9b58",
+                  background: "#157541",
                   color: "#fff",
                   padding: "7px 14px",
                   borderRadius: 99,
@@ -589,14 +578,14 @@ export function SiteFooter() {
 
 export function WhatsAppFloat() {
   const pathname = usePathname();
-  if (pathname === "/admin-dashboard") return null;
-
   const s = useStore();
+  if (pathname === "/admin-dashboard") return null;
   const isMr = s.lang === "mr";
 
   return (
     <a
       className="whatsapp"
+      aria-label={isMr ? "व्हॉट्सॲपवर संपर्क" : "Contact us on WhatsApp"}
       href={whatsappUrl(
         isMr
           ? "नमस्कार, मला शिवसमर्थ देवगड हापूस आंब्याविषयी अधिक माहिती हवी आहे."
