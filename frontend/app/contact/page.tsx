@@ -87,7 +87,7 @@ export default function ContactPage() {
             <div style={{ marginTop: 24, paddingTop: 18, borderTop: "1px solid var(--line)" }}>
               <a
                 className="btn"
-                style={{ background: "#1c9b58", width: "100%", justifyContent: "center" }}
+                style={{ background: "#157541", width: "100%", justifyContent: "center" }}
                 href={whatsappUrl(
                   isMr
                     ? "नमस्कार, मला शिवसमर्थ देवगड हापूस आंब्याविषयी विचारणा करायची आहे."
@@ -139,7 +139,7 @@ export default function ContactPage() {
                     gap: 8,
                     padding: "10px 14px",
                     borderRadius: 12,
-                    background: "#1877F2",
+                    background: "#1767cf",
                     color: "#fff",
                     fontWeight: 700,
                     fontSize: 13,

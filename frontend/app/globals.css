@@ -4,10 +4,11 @@
   --bg: #faf7f0;
   --surface: #fffdf8;
   --ink: #1e2b22;
-  --muted: #687268;
+  --muted: #5e695f;
   --green: #214638;
   --green2: #315c48;
   --gold: #c89a4b;
+  --gold-text: #795518;
   --line: #e9e0d1;
   --soft: #f2eadc;
   --red: #8e3f36;
@@ -21,6 +22,7 @@
   --green: #9fc4a8;
   --green2: #b5d2ba;
   --gold: #e0b76b;
+  --gold-text: #e0b76b;
   --line: #34463a;
   --soft: #24372b;
   --red: #e69a88;
@@ -379,7 +381,7 @@ button {
 .dignitary-role {
   font-size: 12px;
   font-weight: 600;
-  color: var(--gold);
+  color: var(--gold-text);
   margin-bottom: 8px;
 }
 
@@ -584,7 +586,7 @@ button {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
-  color: var(--gold);
+  color: var(--gold-text);
   background: rgba(199, 142, 44, 0.12);
   border: 1px solid rgba(199, 142, 44, 0.25);
   padding: 3px 8px;
@@ -961,7 +963,7 @@ button {
   bottom: 22px;
   z-index: 20;
   border-radius: 99px;
-  background: #1c9b58;
+  background: #157541;
   color: #fff;
   padding: 14px 20px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.2);

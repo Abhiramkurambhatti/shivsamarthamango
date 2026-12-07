@@ -569,8 +569,8 @@ export default function Checkout() {
               <div style={{ marginTop: 20, paddingTop: 18, borderTop: "1px dashed var(--gold)", display: "flex", flexDirection: "column", gap: 14 }}>
                 <div className="form-grid">
                   <div className="field">
-                    <label>{isMr ? "भेट स्वीकारणाऱ्यांचे नाव *" : "Recipient's Name *"}</label>
-                    <input
+                    <label htmlFor="gift-recipient">{isMr ? "भेट स्वीकारणाऱ्यांचे नाव *" : "Recipient's Name *"}</label>
+                    <input id="gift-recipient"
                       type="text"
                       placeholder={isMr ? "उदा. काका, मित्र, आई-बाबा" : "e.g. Uncle, Dear Friend"}
                       value={giftRecipient}
@@ -578,17 +578,17 @@ export default function Checkout() {
                     />
                   </div>
                   <div className="field">
-                    <label>{isMr ? "त्यांचा मोबाईल नंबर (ऐच्छिक)" : "Recipient's Phone (optional)"}</label>
-                    <input
-                      type="text"
+                    <label htmlFor="gift-phone">{isMr ? "त्यांचा मोबाईल नंबर (ऐच्छिक)" : "Recipient's Phone (optional)"}</label>
+                    <input id="gift-phone"
+                      type="tel"
                       placeholder={isMr ? "डिलिव्हरी समन्वयासाठी" : "For delivery coordination"}
                       value={giftPhone}
                       onChange={(e) => setGiftPhone(e.target.value)}
                     />
                   </div>
                   <div className="field full">
-                    <label>{isMr ? "आपला शुभेच्छा संदेश (Custom Greeting Note) *" : "Your Personal Greeting Message *"}</label>
-                    <textarea
+                    <label htmlFor="gift-message">{isMr ? "आपला शुभेच्छा संदेश (Custom Greeting Note) *" : "Your Personal Greeting Message *"}</label>
+                    <textarea id="gift-message"
                       rows={2}
                       placeholder={isMr ? "उदा. 'देवगड हापूसच्या सुवर्ण गोडीसह सस्नेह नमस्कार!' किंवा वाढदिवसाच्या शुभेच्छा..." : "e.g. Wishing you sweet memories with Devgad Alphonso!"}
                       value={giftMessage}

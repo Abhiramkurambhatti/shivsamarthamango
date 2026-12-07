@@ -79,8 +79,6 @@ export default function Hero3DScrollytelling() {
     let targetCenterY = ih * 0.5;
 
     if (isPortrait) {
-      // On mobile portrait screens, center directly on the 3D mango fruit (natural x ≈ 840px, y ≈ 520px)
-      // and scale so the entire fruit and splash fit unobstructed
       scale = Math.max(cw / (iw * 0.68), ch / (ih * 1.08));
       targetCenterX = iw * 0.44;
       targetCenterY = ih * 0.48;
@@ -106,8 +104,6 @@ export default function Hero3DScrollytelling() {
 
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${h}px`;
 
     renderFrame(currentFrameRef.current);
   }, [renderFrame]);

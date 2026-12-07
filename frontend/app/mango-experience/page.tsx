@@ -823,7 +823,7 @@ function ExperienceFooter() {
           paddingTop: 20,
           borderTop: "1px solid rgba(255, 255, 255, 0.05)",
           textAlign: "center",
-          color: "rgba(255, 245, 230, 0.3)",
+          color: "rgba(255, 245, 230, 0.65)",
           fontSize: 12,
         }}
       >

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import "./tracking.css";
 import { Search, Package, Truck, CheckCircle2, Clock, MapPin, Phone, HelpCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { API_URL, WHATSAPP_NUMBER } from "@/lib/config";
@@ -140,7 +141,6 @@ export default function TrackOrderPage() {
               background: "transparent",
               color: "var(--text)",
               fontSize: 15,
-              outline: "none",
             }}
           />
         </div>

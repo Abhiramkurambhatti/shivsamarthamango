@@ -264,7 +264,7 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "#8a7b66",
+              color: "var(--muted)",
               textTransform: "uppercase",
               letterSpacing: "0.06em",
               marginBottom: 6,
@@ -363,7 +363,7 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: "#16a34a",
+              color: "#126b37",
               background: "#dcfce7",
               padding: "2px 8px",
               borderRadius: 99,

@@ -9,7 +9,7 @@ import { profiles, varietyImage } from "@/lib/varietyVisuals";
 import VarietyVisual from "@/components/VarietyVisual";
 import ProductImageSlider from "@/components/ProductImageSlider";
 
-export default function ProductDetail({ p }: { p: any }) {
+export default function ProductDetail({ p, preview=false }: { p: any; preview?:boolean }) {
   const s = useStore();
   const isMr = s.lang === "mr";
 
@@ -23,6 +23,7 @@ export default function ProductDetail({ p }: { p: any }) {
       : ["box", "dozen", "grams", "kg"];
 
   const [selectedUnit, setSelectedUnit] = useState<string>(availableUnits[0] || "box");
+  const [view3d,setView3d]=useState(false);
   const [added, setAdded] = useState(false);
 
   const basePrice = Number(p.price) || 2400;
@@ -125,10 +126,11 @@ export default function ProductDetail({ p }: { p: any }) {
               🍃 {isMr ? "अस्सल देवगड नारिंग्रे बाग" : "100% Genuine Devgad Farm"}
             </div>
           </div>
+          {preview && <button className="btn secondary" aria-pressed={view3d} onClick={()=>setView3d(v=>!v)}>{view3d?(isMr?"फोटो पाहा":"View photos"):(isMr?"3D मध्ये पाहा":"View in 3D")}</button>}
         </div>
 
         <div>
-          <div className="eyebrow" style={{ color: "var(--gold)" }}>
+          <div className="eyebrow" style={{ color: "var(--gold-text)" }}>
             {isMr ? "॥ शिवसमर्थ देवगड हापूस ॥" : "Shiv Samarth Devgad Hapus"}
           </div>
           <h1 className="serif" style={{ fontSize: "clamp(30px, 4vw, 42px)", margin: "8px 0 12px", color: "var(--green)" }}>
@@ -139,7 +141,7 @@ export default function ProductDetail({ p }: { p: any }) {
             <span className="pill" style={{ background: "rgba(33, 70, 56, 0.1)", color: "var(--green)" }}>
               ✓ {isMr ? "१००% सेंद्रिय व नैसर्गिक" : "100% Organic & Natural"}
             </span>
-            <span className="pill" style={{ background: "rgba(200, 154, 75, 0.15)", color: "var(--gold)" }}>
+            <span className="pill" style={{ background: "rgba(200, 154, 75, 0.15)", color: "var(--gold-text)" }}>
               ✓ {isMr ? "GI Tag प्रमाणित" : "GI Tag Certified"}
             </span>
           </div>
@@ -158,7 +160,7 @@ export default function ProductDetail({ p }: { p: any }) {
               <span style={{ fontSize: 13, fontWeight: 700, color: "var(--green)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                 {isMr ? "प्रमाण / एकक निवडा (Select Unit):" : "Select Unit / Quantity Type:"}
               </span>
-              <span style={{ fontSize: 13, fontWeight: 800, color: "var(--gold)" }}>{currentUnitLabel}</span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: "var(--gold-text)" }}>{currentUnitLabel}</span>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(75px, 1fr))", gap: 8 }}>
@@ -242,7 +244,7 @@ export default function ProductDetail({ p }: { p: any }) {
                 gap: 8,
                 background: "rgba(28, 155, 88, 0.12)",
                 border: "1.5px solid #1c9b58",
-                color: "#15803d",
+                color: "#136c36",
                 textDecoration: "none",
                 fontWeight: 700,
                 borderRadius: 12,

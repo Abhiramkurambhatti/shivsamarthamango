@@ -645,6 +645,7 @@ export default function AdminDashboard() {
           <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div>
               <label
+                htmlFor="dashboard-username"
                 style={{
                   display: "block",
                   fontSize: 12,
@@ -660,6 +661,7 @@ export default function AdminDashboard() {
               <input
                 type="text"
                 required
+                id="dashboard-username"
                 value={loginUsername}
                 onChange={(e) => setLoginUsername(e.target.value)}
                 placeholder="admin"
@@ -673,13 +675,14 @@ export default function AdminDashboard() {
                   background: "rgba(12, 21, 16, 0.7)",
                   color: "#fff",
                   fontSize: 14,
-                  outline: "none",
+                  
                 }}
               />
             </div>
 
             <div>
               <label
+                htmlFor="dashboard-password"
                 style={{
                   display: "block",
                   fontSize: 12,
@@ -696,6 +699,7 @@ export default function AdminDashboard() {
                 <input
                   type={loginShowPassword ? "text" : "password"}
                   required
+                  id="dashboard-password"
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"
@@ -709,13 +713,14 @@ export default function AdminDashboard() {
                     background: "rgba(12, 21, 16, 0.7)",
                     color: "#fff",
                     fontSize: 14,
-                    outline: "none",
+                    
                   }}
                 />
                 <button
                   type="button"
                   onClick={() => setLoginShowPassword(!loginShowPassword)}
-                  aria-label="Toggle password visibility"
+                  aria-label={loginShowPassword ? "Hide password" : "Show password"}
+                  aria-pressed={loginShowPassword}
                   style={{
                     position: "absolute",
                     right: 12,

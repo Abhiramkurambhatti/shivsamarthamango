@@ -119,7 +119,7 @@ export default function MangoComparison({ guides }: { guides: GuideEntry[] }) {
                     textAlign: "left",
                     fontSize: 15,
                     fontWeight: 800,
-                    color: "var(--gold)",
+                    color: "#f3ce89",
                     background: "#214638",
                     width: "36%",
                     borderLeft: "2px solid var(--gold)",
@@ -173,7 +173,7 @@ export default function MangoComparison({ guides }: { guides: GuideEntry[] }) {
                   <td style={{ padding: "16px 20px", fontSize: 13, color: "var(--muted)" }}>
                     {isMr ? row.ratnagiriMr : row.ratnagiriEn}
                   </td>
-                  <td style={{ padding: "16px 20px", fontSize: 13, color: "#ef4444" }}>
+                  <td style={{ padding: "16px 20px", fontSize: 13, color: "var(--red)" }}>
                     <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
                       <X size={15} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
                       <span>{isMr ? row.marketMr : row.marketEn}</span>

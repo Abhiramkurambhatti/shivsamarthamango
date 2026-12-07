@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingBag, Sun, Moon, Languages, Menu, X, Phone, MapPin, Mail, ShieldCheck, Lock, ExternalLink, ChevronRight, Instagram, Facebook } from "lucide-react";
@@ -18,20 +18,22 @@ export function SiteHeader() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Close mobile drawer on route change
+  const menu = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
-    setMobileMenuOpen(false);
+    menu.current?.close();
   }, [pathname]);
 
-  // Prevent background scroll when mobile menu is open
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (!mobileMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const desktop = matchMedia("(min-width: 1440px)");
+    const closeOnDesktop = () => { if (desktop.matches) menu.current?.close(); };
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = previous;
+      desktop.removeEventListener("change", closeOnDesktop);
     };
   }, [mobileMenuOpen]);
 
@@ -195,33 +197,19 @@ export function SiteHeader() {
       </header>
 
       {/* 3. MOBILE SLIDING DRAWER MENU */}
-      {mobileMenuOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 100,
-            display: "flex",
-            justifyContent: "flex-end",
-          }}
-        >
-          {/* Backdrop */}
-          <div
-            onClick={() => setMobileMenuOpen(false)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              background: "rgba(15, 28, 21, 0.65)",
-              backdropFilter: "blur(4px)",
-              transition: "opacity 0.25s ease",
-            }}
-          />
-
+      <dialog
+        ref={menu}
+        id="mobile-navigation"
+        className={styles.menu}
+        aria-label={isMr ? "मुख्य नेव्हिगेशन" : "Main navigation"}
+        onClose={() => setMobileMenuOpen(false)}
+        onClick={event => { if (event.target === menu.current) menu.current?.close(); }}
+      >
           {/* Drawer Content */}
           <div
             style={{
               position: "relative",
-              width: "min(320px, 86vw)",
+              width: "100%",
               height: "100%",
               background: "var(--surface, #ffffff)",
               borderLeft: "1.5px solid var(--line, #e9e0d1)",
@@ -249,8 +237,8 @@ export function SiteHeader() {
                 </span>
               </div>
               <button
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
+                onClick={() => menu.current?.close()}
+                aria-label={isMr ? "मेनू बंद करा" : "Close menu"}
                 style={{
                   border: "none",
                   background: "transparent",
@@ -311,7 +299,7 @@ export function SiteHeader() {
                 target="_blank"
                 rel="noreferrer"
                 style={{
-                  background: "#1c9b58",
+                  background: "#157541",
                   color: "#fff",
                   padding: "11px 16px",
                   borderRadius: 12,
@@ -332,7 +320,7 @@ export function SiteHeader() {
               {/* Admin Portal Link */}
               <Link
                 href="/admin-dashboard"
-                onClick={() => setMobileMenuOpen(false)}
+                onClick={() => menu.current?.close()}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -387,7 +375,7 @@ export function SiteHeader() {
                     gap: 6,
                     padding: "8px 10px",
                     borderRadius: 10,
-                    background: "#1877F2",
+                    background: "#1767cf",
                     color: "#fff",
                     fontSize: 12,
                     fontWeight: 700,
@@ -404,17 +392,15 @@ export function SiteHeader() {
               </div>
             </div>
           </div>
-        </div>
-      )}
+      </dialog>
     </>
   );
 }
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname === "/admin-dashboard") return null;
-
   const s = useStore();
+  if (pathname === "/admin-dashboard") return null;
   const currentLang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[currentLang];
   const isMr = currentLang === "mr";
@@ -498,7 +484,7 @@ export function SiteFooter() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  background: "#1c9b58",
+                  background: "#157541",
                   color: "#fff",
                   padding: "7px 14px",
                   borderRadius: 99,
@@ -589,9 +575,8 @@ export function SiteFooter() {
 
 export function WhatsAppFloat() {
   const pathname = usePathname();
-  if (pathname === "/admin-dashboard") return null;
-
   const s = useStore();
+  if (pathname === "/admin-dashboard") return null;
   const isMr = s.lang === "mr";
 
   return (

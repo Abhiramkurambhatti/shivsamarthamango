@@ -1,0 +1,18 @@
+.menu {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(320px, 86vw);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--surface);
+  overscroll-behavior: contain;
+}
+.menu::backdrop {
+  background: rgba(15, 28, 21, .65);
+  backdrop-filter: blur(4px);
+}
