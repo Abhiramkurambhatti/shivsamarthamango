@@ -40,7 +40,7 @@ export default function Hero3DScrollytelling() {
     offset: ["start start", "end end"],
   });
 
-  const scrollYProgress = useTransform(sceneProgress, [0, 0.12, 0.96, 1], [0, 0, 1, 1]);
+  const scrollYProgress = useTransform(sceneProgress, [0, 0.16, 0.94, 1], [0, 0, 1, 1]);
 
   // Render a specific frame with mobile-optimized portrait & desktop landscape centering
   const renderFrame = useCallback((frameIndex: number) => {

@@ -12,7 +12,7 @@ export async function generateMetadata({params}: Props) {
   return pageMetadata(product.name, product.description || product.name, "/product/" + slug);
 }
 
-export default async function ProductPage({params}: {params: Promise<{slug:string}>}) {
+export default async function ProductPage({params}: Props) {
   const {slug} = await params;
   const product = (await getProducts()).find(item => item.slug === slug);
   if (!product) notFound();

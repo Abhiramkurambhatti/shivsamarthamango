@@ -1,4 +1,4 @@
-.track { height: 380svh; background: var(--bg); }
+.track { height: 500svh; background: var(--bg); }
 .stage { position: sticky; top: 0; height: 100svh; isolation: isolate; }
 .picture,.picture img,.picture canvas,.picture::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .picture { overflow: hidden; background: #96551e; }
@@ -11,7 +11,7 @@
 .words p { color: inherit; max-width: 48ch; margin: 12px 0 20px; }
 .caption a { display: inline-flex; align-items: center; gap: 12px; background: #fff1d4; color: #25392a; padding: 11px 20px; border-radius: 24px; font-weight: 700; }
 @keyframes appear { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media(max-width:700px) { .track { height: 335svh; } .caption { bottom: 10%; } }
+@media(max-width:700px) { .track { height: 440svh; } .caption { bottom: 10%; } }
 @media(prefers-reduced-motion:reduce) { .track { height: auto; } .stage { position: relative; height: min(680px,82svh); min-height: 350px; } .picture { clip-path: none !important; } .picture canvas { display: none; } .words { animation: none; } }
 .plate { object-position: 54% 64%; transform-origin: 55% 65%; }
 @media(prefers-reduced-motion:reduce) { .plate { opacity:1 !important; transform:none !important; } }

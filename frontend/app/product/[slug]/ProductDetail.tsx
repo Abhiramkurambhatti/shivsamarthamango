@@ -9,7 +9,7 @@ import { profiles, varietyImage } from "@/lib/varietyVisuals";
 import VarietyVisual from "@/components/VarietyVisual";
 import ProductImageSlider from "@/components/ProductImageSlider";
 
-export default function ProductDetail({ p, preview=false }: { p: any; preview?:boolean }) {
+export default function ProductDetail({ p }: { p: any }) {
   const s = useStore();
   const isMr = s.lang === "mr";
 
@@ -23,7 +23,6 @@ export default function ProductDetail({ p, preview=false }: { p: any; preview?:b
       : ["box", "dozen", "grams", "kg"];
 
   const [selectedUnit, setSelectedUnit] = useState<string>(availableUnits[0] || "box");
-  const [view3d,setView3d]=useState(false);
   const [added, setAdded] = useState(false);
 
   const basePrice = Number(p.price) || 2400;
@@ -126,7 +125,6 @@ export default function ProductDetail({ p, preview=false }: { p: any; preview?:b
               🍃 {isMr ? "अस्सल देवगड नारिंग्रे बाग" : "100% Genuine Devgad Farm"}
             </div>
           </div>
-          {preview && <button className="btn secondary" aria-pressed={view3d} onClick={()=>setView3d(v=>!v)}>{view3d?(isMr?"फोटो पाहा":"View photos"):(isMr?"3D मध्ये पाहा":"View in 3D")}</button>}
         </div>
 
         <div>
