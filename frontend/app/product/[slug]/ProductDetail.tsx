@@ -7,7 +7,6 @@ import { ShoppingCart, Award, CheckCircle2, ShieldCheck, ArrowLeft, Check, Spark
 import Link from "next/link";
 import { profiles, varietyImage } from "@/lib/varietyVisuals";
 import VarietyVisual from "@/components/VarietyVisual";
-import MangoPreview from "@/components/MangoPreview";
 import ProductImageSlider from "@/components/ProductImageSlider";
 
 export default function ProductDetail({ p, preview=false }: { p: any; preview?:boolean }) {
@@ -101,7 +100,7 @@ export default function ProductDetail({ p, preview=false }: { p: any; preview?:b
               position: "relative",
             }}
           >
-            {preview && view3d ? <MangoPreview mr={isMr} product/> : p.slug === "ratna" && !varietyImage(p) ? <div className="detail-placeholder"><VarietyVisual p={p} mr={isMr}/><span>{isMr ? "रत्ना आंबा" : "Ratna mango"}</span></div> : <ProductImageSlider
+            {p.slug === "ratna" && !varietyImage(p) ? <div className="detail-placeholder"><VarietyVisual p={p} mr={isMr}/><span>{isMr ? "रत्ना आंबा" : "Ratna mango"}</span></div> : <ProductImageSlider
               images={photos}
               fallbackImage={p.image_url || "/images/devgad-hapus.jpg"}
               alt={p.name}

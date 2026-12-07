@@ -68,7 +68,7 @@ export default function StoryPage() {
         <h1 style={{ fontSize: "clamp(32px, 4.5vw, 48px)", margin: "10px 0 16px", color: "var(--green)" }}>
           {t.founder.title}
         </h1>
-        <p style={{ fontSize: 18, color: "var(--gold-text)", fontWeight: 700, margin: "0 0 12px" }}>
+        <p style={{ fontSize: 18, color: "var(--gold)", fontWeight: 700, margin: "0 0 12px" }}>
           {t.founder.subtitle}
         </p>
         <p className="muted" style={{ fontSize: 16 }}>

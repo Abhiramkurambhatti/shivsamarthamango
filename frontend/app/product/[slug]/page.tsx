@@ -12,7 +12,7 @@ export async function generateMetadata({params}: Props) {
   return pageMetadata(product.name, product.description || product.name, "/product/" + slug);
 }
 
-export default async function ProductPage({params,searchParams}: Props & {searchParams:Promise<{preview?:string}>}) {
+export default async function ProductPage({params}: {params: Promise<{slug:string}>}) {
   const {slug} = await params;
   const product = (await getProducts()).find(item => item.slug === slug);
   if (!product) notFound();
@@ -20,5 +20,5 @@ export default async function ProductPage({params,searchParams}: Props & {search
     description:product.description, sku:product.slug, image:product.image_url,
     offers:{"@type":"Offer",price:product.price,priceCurrency:"INR",
       availability:product.stock_quantity > 0 ? "https://schema.org/InStock":"https://schema.org/OutOfStock"}};
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/><ProductDetail preview={slug==="devgad-hapus-alphonso" && (await searchParams).preview==="3d"} p={product}/></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/><ProductDetail p={product}/></>;
 }

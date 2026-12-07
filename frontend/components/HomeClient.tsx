@@ -8,7 +8,6 @@ import VarietyVisual from "./VarietyVisual";
 import ProductCard from "@/components/ProductCard";
 import Hero3DScrollytelling from "./Hero3DScrollytelling";
 import BrandPreloader from "./BrandPreloader";
-import MangoPreview from "./MangoPreview";
 import OrchardFilm from "./OrchardFilm";
 import PetiArrival from "@/components/PetiArrival";
 
@@ -18,7 +17,7 @@ import MangoComparison, { type GuideEntry } from "@/components/MangoComparison";
 import CustomerReviews from "@/components/CustomerReviews";
 import { translations, Language } from "@/lib/translations";
 
-export default function HomeClient({ products, packs, guides, preview }: { preview?:boolean; products: any[]; packs: PetiOption[]; guides: GuideEntry[] }) {
+export default function HomeClient({ products, packs, guides }: { products: any[]; packs: PetiOption[]; guides: GuideEntry[] }) {
   const s = useStore();
   const lang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[lang];
@@ -72,7 +71,7 @@ export default function HomeClient({ products, packs, guides, preview }: { previ
   return (
     <main>
       <BrandPreloader />
-      {preview ? <MangoPreview mr={isMr}/> : <OrchardFilm />}
+      <OrchardFilm />
       <div className="orchard-seals">
         <ul className="container">
           {([{icon:MapPin,label:t.hero.trust1},{icon:Leaf,label:t.hero.trust2},{icon:Sprout,label:t.hero.trust3},{icon:Award,label:t.hero.trust4}]).map(({icon:Icon,label}) => {

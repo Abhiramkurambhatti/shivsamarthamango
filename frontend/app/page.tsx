@@ -2,7 +2,7 @@ import { API_URL } from "@/lib/config";
 import { getProducts } from "@/lib/products";
 import HomeClient from "@/components/HomeClient";
 
-export default async function Home({searchParams}:{searchParams:Promise<{preview?:string}>}) {
+export default async function Home() {
   const [products, content] = await Promise.all([
     getProducts(),
     fetch(`${API_URL}/homepage/`, {cache:"no-store"}).then(r => {
@@ -10,5 +10,5 @@ export default async function Home({searchParams}:{searchParams:Promise<{preview
       return r.json();
     }).catch(() => ({packs: [], guides: []})),
   ]);
-  return <HomeClient preview={(await searchParams).preview === "3d"} products={products} packs={content.packs} guides={content.guides} />;
+  return <HomeClient products={products} packs={content.packs} guides={content.guides} />;
 }

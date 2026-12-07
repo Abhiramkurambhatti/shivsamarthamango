@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShoppingBag, Sun, Moon, Languages, Menu, X, Phone, MapPin, Mail, ShieldCheck, Lock, ExternalLink, ChevronRight, Instagram, Facebook } from "lucide-react";
-import styles from "./MobileNavigation.module.css";
 import CartDrawer from "./CartDrawer";
 import { useStore } from "./StoreProvider";
 import { whatsappUrl, WHATSAPP_NUMBER, INSTAGRAM_URL, FACEBOOK_URL } from "@/lib/config";
@@ -188,9 +187,7 @@ export function SiteHeader() {
               className="iconbtn mobile-menu"
               aria-label={isMr ? "नेव्हिगेशन मेनू" : "Navigation menu"}
               aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-navigation"
-              aria-haspopup="dialog"
-              onClick={() => { menu.current?.showModal(); setMobileMenuOpen(true); }}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               style={{ padding: "8px 10px" }}
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
@@ -263,7 +260,7 @@ export function SiteHeader() {
                     key={item.href}
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
-                    onClick={() => menu.current?.close()}
+                    onClick={() => setMobileMenuOpen(false)}
                     style={{
                       padding: "12px 16px",
                       borderRadius: 12,

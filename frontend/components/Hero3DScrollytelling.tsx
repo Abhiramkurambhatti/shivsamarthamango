@@ -98,9 +98,9 @@ export default function Hero3DScrollytelling() {
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.parentElement?.clientWidth || window.innerWidth;
-    const h = canvas.parentElement?.clientHeight || window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5); // Cap at 2.5 for mobile GPU performance
+    const w = canvas.parentElement.clientWidth;
+    const h = canvas.parentElement.clientHeight;
 
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -109,56 +109,50 @@ export default function Hero3DScrollytelling() {
   }, [renderFrame]);
 
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setStill(motion.matches);
-    sync();
-    motion.addEventListener("change", sync);
-    return () => motion.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    if (!scrollContainerRef.current) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setNearby(entry.isIntersecting),
-      { rootMargin: "400px 0px" }
-    );
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setStill(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    const observer = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { rootMargin: "300px" });
     observer.observe(scrollContainerRef.current);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); preference.removeEventListener("change", update); };
   }, []);
 
+  useEffect(() => scrollYProgress.on("change", value => {
+    setChapter(value < .34 ? 0 : value < .63 ? 1 : value < .84 ? 2 : 3);
+  }), [scrollYProgress]);
+
+  // Load around the playhead so the opening poster and shopping links get network priority.
   useEffect(() => {
     if (!nearby || still) return;
     const images = imagesRef.current;
     const pending = new Map<number, HTMLImageElement>();
+    const failed = new Set<number>();
     let target = currentFrameRef.current;
-
-    const loadNearby = () => {
-      for (let delta = 0; delta <= 12; delta++) {
-        for (const sign of delta === 0 ? [0] : [1, -1]) {
-          const index = target + delta * sign;
-          if (index < 0 || index >= TOTAL_FRAMES) continue;
-          if (images[index] || pending.has(index)) continue;
-          if (pending.size >= 4) return;
-          const img = new Image();
-          pending.set(index, img);
-          img.onload = () => {
-            pending.delete(index);
-            images[index] = img;
-            if (index === currentFrameRef.current) renderFrame(index);
-            loadNearby();
-          };
-          img.onerror = () => {
-            pending.delete(index);
-            loadNearby();
-          };
-          img.src = FRAME_PATH(START_FRAME + index);
-        }
+    let direction = 1;
+    function loadNearby() {
+      for (const step of [0, 1, -1, 2, 3, 4, 5]) {
+        const index = target + step * direction;
+        if (pending.size >= 4) break;
+        if (index < 0 || index >= TOTAL_FRAMES || images[index] || pending.has(index) || failed.has(index)) continue;
+        const image = new Image();
+        pending.set(index, image);
+        image.onload = () => {
+          pending.delete(index);
+          if (Math.abs(index - target) <= 16) {
+            images[index] = image;
+            renderFrame(target);
+          }
+          loadNearby();
+        };
+        image.onerror = () => { pending.delete(index); failed.add(index); loadNearby(); };
+        image.src = FRAME_PATH(START_FRAME + index);
       }
-    };
-
-    const unsubscribe = scrollYProgress.on("change", (latest) => {
-      target = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.floor(latest * (TOTAL_FRAMES - 1))));
-      setChapter(Math.min(3, Math.floor(latest * 4)));
+    }
+    const unsubscribe = scrollYProgress.on("change", progress => {
+      const next = Math.min(TOTAL_FRAMES - 1, Math.max(0, Math.floor(progress * (TOTAL_FRAMES - 1))));
+      if (target !== next) direction = Math.sign(next - target);
+      target = next;
       images.forEach((_, index) => { if (Math.abs(index - target) > 16) images[index] = null; });
       loadNearby();
     });
