@@ -1,0 +1,43 @@
+databases:
+  - name: shivsamarth-db
+    databaseName: shivhapus
+    user: shivhapus
+    plan: free
+
+services:
+  - type: web
+    name: shivsamarth-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py migrate && python manage.py seed_demo
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        value: "https://shivsamarthhapus.vercel.app"
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: shivsamarth-db
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: shivsamarth-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: shivsamarth-db
+          property: password
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: shivsamarth-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: shivsamarth-db
+          property: port
