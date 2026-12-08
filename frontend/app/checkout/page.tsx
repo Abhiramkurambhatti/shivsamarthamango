@@ -1,5 +1,6 @@
 "use client";
 
+import { session } from "@/lib/browserStorage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -38,7 +39,7 @@ export default function Checkout() {
   });
 
   useEffect(() => {
-    const pin = sessionStorage.getItem("delivery-pin");
+    const pin = session.getItem("delivery-pin");
     if (pin) setForm(old=>({...old,pincode:pin}));
   }, []);
 
@@ -103,8 +104,8 @@ export default function Checkout() {
       const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
       const fingerprint = Array.from(new Uint8Array(hash)).join(".");
       const storageKey = "checkout:" + fingerprint;
-      const key = sessionStorage.getItem(storageKey) || crypto.randomUUID();
-      sessionStorage.setItem(storageKey, key);
+      const key = session.getItem(storageKey) || crypto.randomUUID();
+      session.setItem(storageKey, key);
       const r = await fetch(`${API_URL}/orders/`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": key },
@@ -123,7 +124,7 @@ export default function Checkout() {
       }
 
       const orderData = await r.json();
-      sessionStorage.removeItem(storageKey);
+      session.removeItem(storageKey);
 
       // Format WhatsApp message with full details including product units & quantity
       const itemLines = s.cart

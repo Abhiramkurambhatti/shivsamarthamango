@@ -1,5 +1,6 @@
 "use client";
 
+import { session } from "@/lib/browserStorage";
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { MapPin, Truck } from "lucide-react";
 import { API_URL } from "@/lib/config";
@@ -30,7 +31,7 @@ export default function PincodeEstimator({onAvailable}: {onAvailable?: (pin:stri
   const inputId = useId();
   const isMr = useStore().lang === "mr";
 
-  useEffect(() => {setPincode(sessionStorage.getItem("delivery-pin") || "");}, []);
+  useEffect(() => {setPincode(session.getItem("delivery-pin") || "");}, []);
 
   async function checkPincode(value: string) {
     request.current?.abort();
@@ -57,7 +58,7 @@ export default function PincodeEstimator({onAvailable}: {onAvailable?: (pin:stri
 
       const availability = result.status;
       if (availability === "available") {
-        sessionStorage.setItem("delivery-pin",code);
+        session.setItem("delivery-pin",code);
         onAvailable?.(code);
       }
       setStatus(

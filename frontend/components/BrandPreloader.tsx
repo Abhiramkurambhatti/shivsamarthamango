@@ -23,13 +23,15 @@ export default function BrandPreloader() {
     } catch { return; }
     started.current = true;
     const panel = dialog.current;
-    if (!panel) return;
+    if (!panel || typeof panel.showModal !== "function") return;
     panel.showModal();
     root.dataset.brandIntro = "playing";
     setPlaying(true);
     const finish = () => panel.close();
+    const timeout = window.setTimeout(finish, 5500);
     preference.addEventListener("change", finish);
     return () => {
+      window.clearTimeout(timeout);
       preference.removeEventListener("change", finish);
       panel.close();
       delete root.dataset.brandIntro;

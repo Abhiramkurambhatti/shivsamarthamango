@@ -72,7 +72,7 @@ export default function CustomerReviews() {
   const isMr = useStore().lang === "mr";
   const [index, setIndex] = useState(0);
   const review = REVIEWS[index];
-  const number = new Intl.NumberFormat(isMr ? "mr-IN" : "en-IN");
+  const number = new Intl.NumberFormat(isMr ? "mr-IN" : "en-IN", { numberingSystem: isMr ? "deva" : "latn" });
 
   function step(direction: number) {
     setIndex((current) => (current + direction + REVIEWS.length) % REVIEWS.length);

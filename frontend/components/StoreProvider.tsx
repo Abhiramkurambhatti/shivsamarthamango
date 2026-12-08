@@ -1,4 +1,5 @@
 "use client";
+import { preferences } from "@/lib/browserStorage";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 export type CartItem = {
@@ -36,7 +37,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem("ssh-cart") || "[]");
+      const raw = JSON.parse(preferences.getItem("ssh-cart") || "[]");
       // Migration for old items missing cartKey or unit
       const normalized = raw.map((item: any) => ({
         ...item,
@@ -45,27 +46,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         unitLabel: item.unitLabel || (item.unit === "dozen" ? "१ डझन (1 Dozen)" : item.unit === "grams" ? "५०० ग्रॅम (500g)" : item.unit === "kg" ? "१ किलो (1 Kg)" : "५ किलो पेटी (5kg Box)")
       }));
       setCart(normalized);
-      setLang(localStorage.getItem("ssh-lang") || "mr");
-      setTheme(localStorage.getItem("ssh-theme") || "light");
+      setLang(preferences.getItem("ssh-lang") || "mr");
+      setTheme(preferences.getItem("ssh-theme") || "light");
     } catch {}
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem("ssh-cart", JSON.stringify(cart));
+    preferences.setItem("ssh-cart", JSON.stringify(cart));
   }, [hydrated, cart]);
 
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.lang = lang;
-    localStorage.setItem("ssh-lang", lang);
+    preferences.setItem("ssh-lang", lang);
   }, [hydrated, lang]);
 
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("ssh-theme", theme);
+    preferences.setItem("ssh-theme", theme);
   }, [hydrated, theme]);
 
   const add = (p: any, selectedUnit?: string, customPrice?: number, customUnitLabel?: string) => {
