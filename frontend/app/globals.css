@@ -1798,3 +1798,17 @@ html:not([data-theme=dark]) .header-wordmark { filter:drop-shadow(0 0 1px #18392
 .orchard-seals li span { flex:none; display:grid; place-items:center; width:52px; aspect-ratio:1; border-radius:50%; color:#60461c; border:1px solid #ac8848; background:radial-gradient(ellipse at 30% 20%,#fff2c7,#ddbd77 72%,#bf9957); box-shadow:inset 0 0 0 3px #efdaa3,inset 0 0 0 4px #b99a5d,0 3px 0 #997941,0 6px 9px #3c2a161c; }
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.orchard-seals li span{transition:transform .25s}.orchard-seals li:hover span{transform:perspective(240px) rotateY(-12deg) translateY(-2px)}}
 @media(max-width:850px){.orchard-seals ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.orchard-seals li{font-size:.9rem}.orchard-seals li span{width:42px}}
+
+.desk-tasting { padding:8px 0; color:var(--muted); }
+.desk-tasting summary { cursor:pointer; }
+.desk-tasting a { text-decoration:underline; }
+.desk-units button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.desk-total small { display:block; color:var(--muted); font-size:.85rem; margin-bottom:3px; }
+@media(max-width:700px){
+  .shop-harvest-photo { height:clamp(165px,44vw,290px); }
+  .topline .farm-announcement { display:none; }
+  .topline .container > span:last-child { width:100%; justify-content:space-between; }
+  .topline .container > span:last-child > span:last-child { display:none!important; }
+  .topline { padding-block:5px; }
+}
+.desk-units button small { display:block; margin-top:2px; font-size:.92rem; font-weight:600; }

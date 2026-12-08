@@ -70,7 +70,7 @@ export function SiteHeader() {
             gap: "4px 12px",
           }}
         >
-          <span style={{ fontWeight: 600 }}>{t.topline}</span>
+          <span className="farm-announcement" style={{ fontWeight: 600 }}>{t.topline}</span>
           <span style={{ display: "inline-flex", gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, opacity: 0.9 }}>
               <MapPin size={12} /> {isMr ? "नारिंग्रे, ता. देवगड" : "Naringre, Devgad"}

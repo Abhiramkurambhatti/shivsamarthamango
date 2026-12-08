@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import "./tracking.css";
-import { Search, Package, Truck, CheckCircle2, Clock, MapPin, Phone, HelpCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { Package, Truck, CheckCircle2, Clock, MapPin, Phone, HelpCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { API_URL, WHATSAPP_NUMBER } from "@/lib/config";
 
@@ -112,41 +112,16 @@ export default function TrackOrderPage() {
       {/* Search Bar */}
       <form
         onSubmit={handleSearch}
-        style={{
-          display: "flex",
-          gap: 12,
-          maxWidth: 620, flexWrap: "wrap",
-          margin: "0 auto 36px",
-          background: "var(--surface)",
-          padding: 8,
-          borderRadius: 99,
-          border: "2px solid var(--gold)",
-          boxShadow: "0 8px 30px rgba(200, 154, 75, 0.15)",
-        }}
+        className="tracking-form"
       >
-        <div style={{ position: "relative", flex: 1 }}>
-          <Search size={18} color="var(--gold)" style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)" }} />
-          <input aria-label={isMr ? "ऑर्डर क्रमांक" : "Order number"}
-            type="text"
-            required
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={isMr ? "ऑर्डर क्रमांक" : "Order number"}
-            style={{
-              width: "100%",
-              boxSizing: "border-box",
-              padding: "12px 16px 12px 44px",
-              borderRadius: 99,
-              border: "none",
-              background: "transparent",
-              color: "var(--text)",
-              fontSize: 15,
-            }}
-          />
-        </div>
-        <input type="tel" required value={phone} onChange={e=>setPhone(e.target.value)}
-          aria-label={isMr ? "मोबाईल नंबर" : "Order mobile number"}
-          placeholder={isMr ? "मोबाईल नंबर" : "Order mobile number"} style={{minWidth:0,flex:"1 1 140px"}} />
+        <label>{isMr ? "ऑर्डर क्रमांक" : "Order number"}
+          <input type="text" required value={query} onChange={e=>setQuery(e.target.value)}
+            placeholder={isMr ? "पावतीवरील क्रमांक" : "Number from your receipt"} />
+        </label>
+        <label>{isMr ? "ऑर्डरसाठी दिलेला मोबाईल नंबर" : "Order mobile number"}
+          <input type="tel" autoComplete="tel" required value={phone} onChange={e=>setPhone(e.target.value)}
+            placeholder={isMr ? "मोबाईल नंबर" : "Mobile number"} />
+        </label>
         <button
           type="submit"
           disabled={loading}

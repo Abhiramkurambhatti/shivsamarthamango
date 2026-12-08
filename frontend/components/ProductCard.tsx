@@ -99,14 +99,16 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
       <div className="desk-photo"><VarietyVisual p={p} mr={mr}/></div>
       <div className="desk-form">
         <h2>{name}</h2>
-        <p>{mr ? p.description_mr || p.description : p.description} {profiles[p.slug]?.[mr ? "mr" : "en"]}</p>
-        <Link href={`/product/${p.slug}`}>{mr ? "आंब्याची माहिती" : "Product details"}</Link>
-        <fieldset><legend>{mr ? "२. प्रमाण निवडा" : "2. Choose a pack"}</legend>
-          <div className="desk-units">{availableUnits.map(u => <button key={u} type="button" aria-pressed={u === selectedUnit} onClick={() => setSelectedUnit(u)}>{getUnitLabel(u)}</button>)}</div>
+        <details className="desk-tasting"><summary>{mr ? "चव आणि आंब्याची माहिती" : "Taste and variety details"}</summary>
+          <p>{mr ? p.description_mr || p.description : p.description} {profiles[p.slug]?.[mr ? "mr" : "en"]}</p>
+          <Link href={`/product/${p.slug}`}>{mr ? "सविस्तर माहिती" : "Full product details"}</Link>
+        </details>
+        <fieldset><legend id="pack-options-title" tabIndex={-1}>{mr ? "२. प्रमाण निवडा" : "2. Choose a pack"}</legend>
+          <div className="desk-units">{availableUnits.map(u => <button key={u} type="button" aria-pressed={u === selectedUnit} onClick={() => setSelectedUnit(u)}>{u === selectedUnit && <Check size={16} aria-hidden="true"/>}<span>{getUnitLabel(u)}<small>₹{getUnitPrice(u).toLocaleString("en-IN")}</small></span></button>)}</div>
         </fieldset>
-        <div className="desk-total" aria-live="polite"><span>{name} · {currentUnitLabel}</span><strong>₹{currentPrice.toLocaleString("en-IN")}</strong></div>
-        <h3>{mr ? "३. व्हॉट्सॲपवर संदेश पाठवा" : "3. Send your WhatsApp message"}</h3>
-        <p>{mr ? "खालील बटण दाबा. व्हॉट्सॲप उघडल्यावर तयार संदेश पाठवा. उपलब्धता आणि डिलिव्हरी आम्ही कळवू." : "Tap below to open WhatsApp, then press Send. We’ll confirm availability and delivery with you."}</p>
+        <div className="desk-total" aria-live="polite"><span><small>{mr ? "तुमची निवड" : "Your selection"}</small>{name} · {currentUnitLabel}</span><strong>₹{currentPrice.toLocaleString("en-IN")}</strong></div>
+        <h3>{mr ? "३. तुमची निवड तपासा" : "3. Confirm your choice"}</h3>
+        <p>{mr ? "खालील बटण दाबा. व्हॉट्सॲप उघडल्यावर तयार संदेश पाठवा. उपलब्धता आणि डिलिव्हरी आम्ही कळवू." : "Your selection is ready to send. Open WhatsApp below, then tap Send. The farm will reply with delivery details."}</p>
         <a className="desk-order" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`} target="_blank" rel="noreferrer"><MessageCircle size={21}/>{available ? (mr ? "व्हॉट्सॲपवर ऑर्डर करा" : "Order on WhatsApp") : (mr ? "व्हॉट्सॲपवर उपलब्धता विचारा" : "Ask about availability on WhatsApp")}</a>
         <div className="desk-cart"><button disabled={p.stock_quantity <= 0} onClick={handleAddToCart}>{addedNotice ? (mr ? "कार्टमध्ये जोडले ✓" : "Added to cart ✓") : (mr ? "कार्टमध्ये जोडा" : "Add to cart")}</button><Link href="/cart">{mr ? "कार्ट पहा" : "View cart"}</Link></div>
       </div>

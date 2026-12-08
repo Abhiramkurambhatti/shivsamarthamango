@@ -10,14 +10,20 @@ import s from "./heritage.module.css";
 
 const captions: Record<string, string[]> = {
   coast: ["Chivla Beach, Malvan", "चिवला किनारा, मालवण"],
-  forts: ["The seaward ramparts of Sindhudurg", "सिंधुदुर्गाची समुद्राकडील तटबंदी"],
-  homes: ["A traditional house in Maharashtra’s Konkan", "कोकणातील जुने घर"],
+  forts: ["Vijaydurg Fort seen across the water", "समुद्राकडून दिसणारा विजयदुर्ग"],
+  homes: ["The tiled roof and shaded veranda of Tilak’s birthplace, Ratnagiri", "रत्नागिरीतील टिळक जन्मस्थानाचे कौलारू छप्पर आणि ओसरी"],
   food: ["A fish thali served in Malvan", "मालवणमधील मासळीची थाळी"],
   folk: ["A Dashavatari play at a temple fair", "जत्रेतील दशावतारी नाट्यप्रयोग"],
   temples: ["Kunkeshwar temple, Devgad", "कुणकेश्वर मंदिर, देवगड"],
   fishing: ["Hauling a canoe ashore at Chivla Beach", "चिवला किनाऱ्यावर होडी ओढताना"],
   orchards: ["Among the mango trees in Naringre", "नारिंग्रेच्या आंब्यांच्या बागेत"],
 };
+
+const places = [
+  {photo:"temples", name:["Kunkeshwar Temple & Beach","कुणकेश्वर मंदिर आणि किनारा"], note:["Around 14 km from Devgad town, the Shiva temple overlooks the Arabian Sea. Walk down to the beach for a view of the shrine against the shore.","देवगड शहरापासून सुमारे १४ किमीवर समुद्रालगत हे शिवमंदिर आहे. किनाऱ्यावरून मंदिर आणि समुद्राचे सुंदर दृश्य दिसते."], source:"https://maharashtratourism.gov.in/beach/kunkeshwar/"},
+  {photo:"forts", name:["Vijaydurg Fort","विजयदुर्ग किल्ला"], note:["Follow the coast north to Vijaydurg, where the ramparts rise over the water. The sheltered creek helps explain why this was an important naval stronghold.","देवगडच्या उत्तरेला पाण्यावर उभी असलेली विजयदुर्गाची तटबंदी पाहायला मिळते. खाडीच्या आडोशाने या किल्ल्याला आरमारी महत्त्व लाभले."], source:"https://maharashtratourism.gov.in/fort/vijaydurg/"},
+  {photo:"coast", name:["Chivla Beach, Malvan","चिवला किनारा, मालवण"], note:["For a longer outing south, walk Malvan’s fishing shore. Canoes drawn up on the sand give a glimpse of the town’s working waterfront.","दक्षिणेकडे मालवणला गेलात तर चिवला किनाऱ्यावर फेरफटका मारा. वाळूत ओढलेल्या होड्यांतून इथल्या मासेमारीची झलक दिसते."], source:"https://www.raahzo.com/city/malvan/chivla-beach"},
+];
 
 function Photo({ name, lang, wide = false, priority = false }: { name: string; lang: number; wide?: boolean; priority?: boolean }) {
   const farm = name === "orchards";
@@ -56,9 +62,15 @@ export default function Heritage({ slug }: { slug?: string }) {
       <header className={s.hero}><Photo name="coast" lang={lang} wide priority />
         <div><span>{lang ? "महाराष्ट्राचा दक्षिण कोकण" : "Southern Konkan, Maharashtra"}</span><h1>{home}</h1>
           <p>{lang ? "मालवणच्या होड्यांपासून देवगडच्या आंब्यांच्या वाडीपर्यंत, किनाऱ्याचे जग सात कथांतून अनुभवा." : "From Malvan’s fishing boats to the mango wadis of Devgad, discover a coast through seven stories."}</p>
-          <a href="#stories">{lang ? "कथा वाचा" : "Explore the stories"} <ArrowDown size={16}/></a>
+          <a href="#visit-devgad">{lang ? "जवळची ठिकाणे पाहा" : "Explore nearby places"} <ArrowDown size={16}/></a>
         </div>
       </header>
+      <section id="visit-devgad" className={s.places} aria-labelledby="places-title">
+        <h2 id="places-title">{lang ? "देवगडच्या आसपास फिरायला" : "Places to visit around Devgad"}</h2>
+        <div>{places.map(place => <article key={place.photo}><Photo name={place.photo} lang={lang}/>
+          <div><h3>{place.name[lang]}</h3><p>{place.note[lang]}</p>
+          <a href={place.source}>{lang ? "स्थळाची माहिती" : "Visitor guide"} ↗</a></div></article>)}</div>
+      </section>
       <details className={s.contents}><summary>{lang ? "विषयानुसार कथा निवडा" : "Choose a story by subject"}</summary>
         <nav aria-label={home}>{stories.map(item => <Link key={item.slug} href={`/heritage/${item.slug}`}>{item.title[lang]} <ArrowUpRight size={15}/></Link>)}</nav>
       </details>

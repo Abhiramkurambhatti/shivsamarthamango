@@ -21,13 +21,13 @@ export default function ShopClient({ products }: { products: Product[] }) {
         <p>{mr ? "आंबा आणि प्रमाण निवडा. मग आम्हाला व्हॉट्सॲपवर संदेश पाठवा." : "Choose your mango and pack size, then send us your order on WhatsApp."}</p>
       </div>
       <a href={`tel:${BUSINESS_PHONE.replace(/\s/g,"")}`}><Phone size={20}/><span>{mr ? "मदत हवी? फोन करा" : "Need help? Call the farm"}<strong>{BUSINESS_PHONE}</strong></span></a>
-    </div><div className="shop-harvest-photo"><Image src="/images/crate-straw.jpg" alt={mr ? "पेंढ्यात ठेवलेले बागेतील आंबे" : "Orchard mangoes packed in straw"} fill sizes="(max-width: 700px) 100vw, 36vw" priority /></div></header>
+    </div><div className="shop-harvest-photo"><Image src="/images/mango-table-1800.jpg" alt={mr ? "ताटात मांडलेले आंबे आणि कापलेल्या फोडी" : "Whole mangoes and a freshly cut mango cheek on a steel plate"} fill sizes="(max-width: 700px) 100vw, 36vw" priority /></div></header>
     <section className="container desk-selection" id="harvest-list">
       <h2>{mr ? "१. आंब्याचा वाण निवडा" : "1. Choose your mango"}</h2>
       <div className="desk-varieties" role="group" aria-label={mr ? "आंब्याचे वाण" : "Mango varieties"}>
         {products.map(p => <button key={p.slug} aria-pressed={selected?.slug === p.slug} onClick={() => {
           setSlug(p.slug);
-          requestAnimationFrame(() => document.getElementById("pack-selection")?.focus({preventScroll:false}));
+          requestAnimationFrame(() => { const heading = document.getElementById("pack-options-title"); heading?.focus({preventScroll:true}); heading?.scrollIntoView({block:"center", behavior:"instant"}); });
         }}>
           <span className="desk-thumb"><VarietyVisual p={p} mr={mr}/></span>
           <span className="desk-choice"><strong>{mr ? p.name_mr || p.name : p.name}</strong>{selected?.slug === p.slug && <Check size={18}/>}</span>
