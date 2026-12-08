@@ -19,7 +19,7 @@ export default function OrchardFilm({ extended = false }: { extended?: boolean }
     if (!ctx) return;
     const prefs = matchMedia("(prefers-reduced-motion: reduce)");
     const device = navigator as Navigator & {deviceMemory?: number; connection?: {saveData?: boolean; effectiveType?: string}};
-    const width = (innerWidth <= 760 && (extended || innerWidth * devicePixelRatio <= 700)) ? 640 : extended ? 960 : 1184;
+    const width = (innerWidth <= 760) ? 640 : extended ? 960 : 1184;
     const last = extended ? 149 : 67;
     const cache = new Map<number, HTMLImageElement>();
     const pending = new Map<number, HTMLImageElement>();

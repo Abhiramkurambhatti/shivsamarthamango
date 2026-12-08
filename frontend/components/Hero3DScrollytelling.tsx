@@ -13,7 +13,7 @@ const START_FRAME = 95;
 const END_FRAME = 240;
 const TOTAL_FRAMES = END_FRAME - START_FRAME + 1; // 146 frames
 const HERO_POSTER_FRAME = START_FRAME; // Gorgeous centerpiece 3D mango fruit with splash
-const FRAME_PATH = (n: number) => `/images/mango/${n}.webp`;
+const FRAME_PATH = (n: number, mobile = false) => `/${mobile ? "media/alphonso-768" : "images/mango"}/${n}.webp`;
 
 export default function Hero3DScrollytelling() {
   const s = useStore();
@@ -73,21 +73,11 @@ export default function Hero3DScrollytelling() {
     const iw = img.naturalWidth;
     const ih = img.naturalHeight;
 
-    const isPortrait = ch > cw;
-    let scale = Math.max(cw / iw, ch / ih);
-    let targetCenterX = iw * 0.5;
-    let targetCenterY = ih * 0.5;
-
-    if (isPortrait) {
-      scale = Math.max(cw / (iw * 0.68), ch / (ih * 1.08));
-      targetCenterX = iw * 0.44;
-      targetCenterY = ih * 0.48;
-    }
-
+    const scale = Math.max(cw / iw, ch / ih);
     const dw = iw * scale;
     const dh = ih * scale;
-    const dx = isPortrait ? cw / 2 - targetCenterX * scale : (cw - dw) / 2;
-    const dy = isPortrait ? ch / 2 - targetCenterY * scale : (ch - dh) / 2;
+    const dx = (cw - dw) / 2;
+    const dy = (ch - dh) / 2;
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -98,12 +88,12 @@ export default function Hero3DScrollytelling() {
   const resizeCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5); // Cap at 2.5 for mobile GPU performance
-    const w = canvas.parentElement.clientWidth;
-    const h = canvas.parentElement.clientHeight;
-
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.round(canvas.clientWidth * dpr);
+    const height = Math.round(canvas.clientHeight * dpr);
+    if (!width || !height || (canvas.width === width && canvas.height === height)) return;
+    canvas.width = width;
+    canvas.height = height;
 
     renderFrame(currentFrameRef.current);
   }, [renderFrame]);
@@ -125,6 +115,7 @@ export default function Hero3DScrollytelling() {
   // Load around the playhead so the opening poster and shopping links get network priority.
   useEffect(() => {
     if (!nearby || still) return;
+    const mobile = matchMedia("(max-width: 900px)").matches;
     const images = imagesRef.current;
     const pending = new Map<number, HTMLImageElement>();
     const failed = new Set<number>();
@@ -146,7 +137,7 @@ export default function Hero3DScrollytelling() {
           loadNearby();
         };
         image.onerror = () => { pending.delete(index); failed.add(index); loadNearby(); };
-        image.src = FRAME_PATH(START_FRAME + index);
+        image.src = FRAME_PATH(START_FRAME + index, mobile);
       }
     }
     const unsubscribe = scrollYProgress.on("change", progress => {
@@ -167,8 +158,9 @@ export default function Hero3DScrollytelling() {
   // Window resize handler
   useEffect(() => {
     resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
-    return () => window.removeEventListener("resize", resizeCanvas);
+    const observer = new ResizeObserver(resizeCanvas);
+    observer.observe(canvasRef.current!);
+    return () => observer.disconnect();
   }, [resizeCanvas]);
 
   // Connect scrollProgress to RAF frame rendering
@@ -208,7 +200,7 @@ export default function Hero3DScrollytelling() {
     <section id="alphonso-story" aria-labelledby="alphonso-title" ref={scrollContainerRef} className={styles.track}>
       <div className={styles.stage}>
         <motion.div className={styles.picture} style={{ clipPath: inset }}>
-          <img loading="lazy" src={FRAME_PATH(HERO_POSTER_FRAME)} alt="" />
+          <picture><source media="(max-width: 900px)" srcSet={FRAME_PATH(HERO_POSTER_FRAME, true)} /><img loading="lazy" src={FRAME_PATH(HERO_POSTER_FRAME)} alt="" /></picture>
           <canvas ref={canvasRef} aria-hidden="true" />
           <motion.img
             className={styles.plate}

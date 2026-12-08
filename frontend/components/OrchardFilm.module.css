@@ -54,3 +54,10 @@
   .opening .stage { align-items:flex-end; }
   .opening .copy { padding-bottom:clamp(30px,7svh,76px); }
 }
+
+@media(max-width:700px) and (orientation:portrait){
+  .opening .stage { display:grid; grid-template-rows:minmax(0,1fr) auto; align-content:center; }
+  .opening .art { position:relative; grid-row:1; align-self:end; width:100%; height:min(100%,100vw); background:#15130e; }
+  .opening .art>* { object-fit:contain; }
+  .opening .copy { grid-row:2; align-self:start; padding-block:12px clamp(20px,6svh,48px); }
+}

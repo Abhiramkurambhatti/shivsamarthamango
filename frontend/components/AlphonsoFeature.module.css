@@ -15,3 +15,9 @@
 @media(prefers-reduced-motion:reduce) { .track { height: auto; } .stage { position: relative; height: min(680px,82svh); min-height: 350px; } .picture { clip-path: none !important; } .picture canvas { display: none; } .words { animation: none; } }
 .plate { object-position: 54% 64%; transform-origin: 55% 65%; }
 @media(prefers-reduced-motion:reduce) { .plate { opacity:1 !important; transform:none !important; } }
+
+@media(max-width:700px) and (orientation:portrait){
+  .stage { display:grid; grid-template-rows:minmax(0,1fr) auto; align-content:center; background:#442314; }
+  .picture { position:relative; inset:auto; grid-row:1; align-self:end; width:100%; height:auto; aspect-ratio:4/3; max-height:100%; }
+  .caption { position:relative; inset:auto; grid-row:2; padding:20px 7% clamp(24px,7svh,56px); }
+}
