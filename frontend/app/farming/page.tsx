@@ -1,207 +1,114 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, Leaf, MapPin, Award, Sprout, ShieldCheck, Sun, CheckCircle2, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
-import { translations, Language } from "@/lib/translations";
+import { translations } from "@/lib/translations";
+import { whatsappUrl } from "@/lib/config";
+import styles from "./journey.module.css";
+
+const stills = ["entry", "soil", "care", "tree"].map(name => `/media/farming/${name}.webp`);
+const photos = ["crate-straw", "founder-harvest", "gi-tag-mango", "official-box"].map(name => `/images/${name}.jpg`);
+const images = [...stills, ...photos];
+const anchors = ["orchard", "soil", "nutrition", "canopy", "ripening", "harvest", "origin", "dispatch"];
+const subjects = [
+  ["The orchard", "आमराई"], ["Laterite", "कातळ"], ["Soil care", "जमिनीची निगा"], ["The canopy", "मोहोर व फळ"],
+  ["Rice straw", "आडी"], ["Harvest", "तोडणी"], ["Provenance", "ओळख"], ["Dispatch", "पाठवणी"],
+];
 
 export default function FarmingPage() {
-  const s = useStore();
-  const lang = (s.lang === "mr" ? "mr" : "en") as Language;
-  const t = translations[lang];
-  const isMr = lang === "mr";
+  const mr = useStore().lang === "mr";
+  const text = (en: string, marathi: string) => mr ? marathi : en;
+  const farm = translations[mr ? "mr" : "en"].farming;
+  const track = useRef<HTMLElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
-  const pillars = [
-    {
-      num: "#01",
-      icon: <MapPin size={22} />,
-      title: t.farming.f1Title,
-      desc: t.farming.f1Desc,
-      img: "/images/founder-orchard.jpg",
-      tag: isMr ? "📍 नारिंग्रे, देवगड (सिंधुदुर्ग)" : "📍 Naringre, Devgad (Sindhudurg)",
-      pills: isMr
-        ? ["लाल जांभा कातळ", "खारी सागरी हवा", "नैसर्गिक गोडी व रंग"]
-        : ["Red Laterite Katal", "Arabian Sea Breeze", "Natural Saffron Glow"],
-    },
-    {
-      num: "#02",
-      icon: <Leaf size={22} />,
-      title: t.farming.f2Title,
-      desc: t.farming.f2Desc,
-      img: "/images/ripe-mangoes.jpg",
-      tag: isMr ? "🌱 १००% नैसर्गिक सेंद्रिय" : "🌱 100% Organic Nutrition",
-      pills: isMr
-        ? ["देशी गोमूत्र व शेणखत", "पारंपरिक जिवामृत", "शून्य रासायनिक फवारणी"]
-        : ["Desi Cow Dung Manure", "Jeevamrit Nutrition", "Zero Chemical Pesticides"],
-    },
-    {
-      num: "#03",
-      icon: <Sprout size={22} />,
-      title: t.farming.f3Title,
-      desc: t.farming.f3Desc,
-      img: "/images/crate-straw.jpg",
-      tag: isMr ? "🌾 पारंपरिक भाताची आडी" : "🌾 Traditional Rice Straw Bed",
-      pills: isMr
-        ? ["पारंपरिक भाताचा पेंढा", "नैसर्गिक तापमानात पिकवण", "अस्सल सुवास व चव"]
-        : ["Natural Rice Straw", "Ambient Temperature", "No Artificial Carbide"],
-    },
-    {
-      num: "#04",
-      icon: <Award size={22} />,
-      title: t.farming.f4Title,
-      desc: t.farming.f4Desc,
-      img: "/images/gi-tag-mango.jpg",
-      tag: isMr ? "🏷️ GI Tag No. 497 प्रमाणित" : "🏷️ GI Tag No. 497 Certified",
-      pills: isMr
-        ? ["अधिकृत GI Tag No. 497", "थेट बागेतून ग्राहकांपर्यंत", "१००% शुद्धतेची हमी"]
-        : ["Official GI Tag No. 497", "Farm-to-Door Traceable", "100% Devgad Authenticity"],
-    },
+  useEffect(() => {
+    const root = track.current!, video = film.current!, media = stage.current!;
+    let disposed = false;
+    let revert: (() => void) | undefined;
+    async function start() {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
+      if (disposed) return;
+      gsap.registerPlugin(ScrollTrigger);
+      const mm = gsap.matchMedia();
+      revert = () => mm.revert();
+      mm.add("(prefers-reduced-motion: no-preference) and (min-height: 501px)", () => {
+        if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+        root.dataset.motion = "on";
+        video.preload = "auto";
+        video.src = `/media/farming/orchard-${innerWidth <= 760 ? 640 : 1152}.mp4`;
+        const layers = Array.from(media.querySelectorAll<HTMLElement>("[data-photo]"));
+        const chapters = Array.from(root.querySelectorAll<HTMLElement>("[data-chapter]"));
+        let desired = 0;
+        function seek() {
+          if (!video.seeking && video.readyState >= 2 && Math.abs(video.currentTime - desired) > .035) video.currentTime = desired;
+        }
+        video.addEventListener("loadeddata", seek);
+        video.addEventListener("seeked", seek);
+        const timeline = gsap.timeline({scrollTrigger:{
+          trigger:chapters[0], start:"top top+=64", endTrigger:chapters[7], end:"top top+=64",
+          scrub:.28, invalidateOnRefresh:true,
+        }});
+        const camera = {time:0};
+        timeline.to(camera,{time:9.94,duration:4,ease:"none",onUpdate:()=>{desired=camera.time;seek();}},0);
+        layers.forEach((layer,i)=>{
+          timeline.fromTo(layer,{opacity:0},{opacity:1,duration:.48,ease:"sine.inOut"},i+3.52);
+          timeline.fromTo(layer,{scale:.95,rotationY:2},{scale:1,rotationY:0,duration:.72,ease:"sine.out"},i+3.28);
+        });
+        timeline.to({}, {duration:7},0);
+        ScrollTrigger.refresh();
+        return () => {
+          delete root.dataset.motion;
+          video.removeEventListener("loadeddata",seek);video.removeEventListener("seeked",seek);
+          video.removeAttribute("src");video.load();
+        };
+      });
+    }
+    void start();
+    return () => { disposed = true; revert?.(); };
+  }, []);
+
+  const titles = [
+    text("Alphonso of the Konkan coast","कोकणच्या मातीतील अस्सल हापूस"),
+    text("Laterite and the sea breeze","कातळ खनिजे व समुद्रकिनारा"),
+    text("Feeding the soil","सेंद्रिय व नैसर्गिक खते"),
+    text("Under the mango canopy","निसर्गाच्या सानिध्यात वाढणारा अस्सल हापूस"),
+    text("The rice-straw bed","गवताच्या आडीत पारंपरिक पिकवण"),
+    text("Picked at maturity","झाडावर पक्वता व तोडणी"),
+    text("Devgad Alphonso · GI Tag No. 497","अस्सल देवगड हापूस – GI Tag No. 497"),
+    text("From our orchard to your home","थेट आमच्या बागेतून तुमच्या घरापर्यंत"),
   ];
-
-  const trustBadges = [
-    { icon: "🌿", text: isMr ? "१००% सेंद्रिय शेती" : "100% Organic Practices" },
-    { icon: "🚫", text: isMr ? "शून्य कार्बाईड हमी" : "0% Carbide Ripening" },
-    { icon: "🌾", text: isMr ? "भाताची पेंढा आडी" : "Rice Straw Ripened" },
-    { icon: "🏷️", text: isMr ? "GI Tag No. 497" : "GI Tag No. 497" },
-    { icon: "🌊", text: isMr ? "नारिंग्रे सागरी हवामान" : "Coastal Terroir" },
+  const descriptions = [
+    text("Discover the journey of authentic Devgad Alphonso mangoes. Follow the traditional farming practices of our family orchard in Naringre.","देवगड हापूसचा प्रवास अनुभवा. नारिंग्रे येथील आमच्या कौटुंबिक बागेत जपलेल्या पारंपरिक शेतीच्या पद्धती जाणून घ्या."),
+    farm.f1Desc, farm.f2Desc,
+    text("From blossom to growing fruit, the trees spend the season in Naringre’s coastal air. The grower follows the developing mangoes until they reach picking maturity.","मोहोरापासून फळधारणेपर्यंत नारिंग्रेच्या सागरी हवेत आंबा वाढतो. तोडणीची पक्वता येईपर्यंत बागायतदार फळांच्या वाढीवर लक्ष ठेवतात."),
+    farm.f3Desc,
+    text("The grower checks the fruit on the tree and picks mature mangoes gently with the stalk attached. The fruit finishes ripening after harvest.","झाडावरील फळाची पक्वता पाहून आंबा देठासह अलगद काढला जातो. तोडणीनंतर आडीत त्याची पिकवण पूर्ण होते."),
+    text("Look for the origin marking on the fruit and its box. The farm identifies its Devgad Alphonso harvest with GI Tag No. 497.","फळावर आणि पेटीवर त्याच्या मूळ प्रदेशाची ओळख पाहा. आमच्या देवगड हापूसची ओळख GI Tag No. 497 अशी आहे."),
+    text("At Shewale Agro Farm, mangoes are graded, cushioned with straw and packed in Naringre for direct dispatch.","शेवाळे ॲग्रो फार्ममध्ये आंब्यांची प्रतवारी करून पेंढ्यात सुरक्षित पॅकिंग केले जाते. पेटी नारिंग्रेच्या बागेतून थेट तुमच्याकडे पाठवली जाते."),
   ];
-
-  const waMessage = encodeURIComponent(
-    isMr
-      ? "नमस्कार! मला शिवसमर्थ हापूसच्या सेंद्रिय शेती व अस्सल देवगड हापूस आंब्यांबद्दल चौकशी करायची आहे."
-      : "Hello! I would like to inquire about Shivsamarth Hapus organic farming and fresh Devgad mangoes."
-  );
-
-  return (
-    <main className="container" style={{ paddingBottom: 60 }}>
-      {/* Header */}
-      <div className="page-title" style={{ textAlign: "center", maxWidth: 840, margin: "0 auto" }}>
-        <div className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <Leaf size={14} /> {t.farming.eyebrow}
+  const alt = [ ...Array<string>(4).fill(""), text("Mangoes resting in a straw-lined crate","पेंढ्यात ठेवलेले आंबे"),text("The grower sorting harvested mangoes","तोडलेल्या आंब्यांची प्रतवारी"),text("Origin sticker on a mango","आंब्यावरील ओळखचिन्ह"),text("Shiv Samarth Hapus mango box","शिवसमर्थ हापूसची पेटी") ];
+  return <main ref={track} className={styles.journey}>
+    <div ref={stage} className={styles.stage} aria-hidden="true">
+      <video ref={film} poster={stills[0]} muted playsInline preload="none"/>
+      {photos.map(src=><div key={src} data-photo className={styles.layer}><Image fill src={src} sizes="(max-width:760px) 100vw, 58vw" alt=""/></div>)}
+    </div>
+    <div className={styles.chapters}>
+      {titles.map((title,i)=><section key={anchors[i]} id={anchors[i]} data-chapter className={styles.chapter}>
+        <figure className={styles.still}><Image fill alt={alt[i]} src={images[i]} sizes="(max-width:760px) 100vw, 58vw" priority={i===0}/></figure>
+        <div className={styles.copy}>
+          <p className={styles.kicker}>{i===0 ? <><MapPin size={15}/> {text("Naringre · Devgad · Sindhudurg","नारिंग्रे · देवगड · सिंधुदुर्ग")}</> : <>{String(i+1).padStart(2,"0")} / 08 <span/> {subjects[i][mr?1:0]}</>}</p>
+          {i===0 ? <h1>{title}</h1> : <h2>{title}</h2>}
+          <p className={styles.body}>{descriptions[i]}</p>
+          {i===0 && <a className={styles.enter} href="#soil"><ArrowDown size={18}/>{text("Explore the orchard","बागेचा प्रवास पाहा")}</a>}
+          {i<4 && <small>{text("Orchard film · visual illustration","आमराईचे दृश्यचित्रण · प्रातिनिधिक")}</small>}
+          {i===7 && <div className={styles.links}><Link href="/shop">{text("Shop mangoes","आंबे खरेदी करा")} <ArrowUpRight size={16}/></Link><Link href="/contact">{text("Contact us","संपर्क करा")}</Link><a target="_blank" rel="noreferrer" href={whatsappUrl(text("Hello, I’d like to ask about your orchard and Devgad mangoes.","नमस्कार! मला आपल्या बागेबद्दल व देवगड हापूसबद्दल माहिती हवी आहे."))}>WhatsApp</a></div>}
         </div>
-        <h1 style={{ fontSize: "clamp(28px, 4vw, 46px)", margin: "12px 0 16px", color: "var(--green)" }}>
-          {t.farming.title}
-        </h1>
-        <p className="muted" style={{ fontSize: "clamp(15px, 1.8vw, 17px)", lineHeight: 1.7 }}>
-          {t.farming.lead}
-        </p>
-
-        {/* Quick Trust Badges Strip */}
-        <div className="showcase-trust-bar">
-          {trustBadges.map((badge, i) => (
-            <span key={i} className="trust-pill">
-              <span>{badge.icon}</span> {badge.text}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Responsive Showcase Grid (1 column on mobile, 2 columns on desktop) */}
-      <div className="feature-showcase-grid">
-        {pillars.map((p, idx) => (
-          <div key={idx} className="feature-showcase-card">
-            {/* Top Photo with Badges */}
-            <div className="showcase-card-img-wrap">
-              <img src={p.img} alt={p.title} />
-              <div className="showcase-card-badge">
-                {p.icon} <span>{p.num}</span>
-              </div>
-              <div className="showcase-card-tag">
-                <span>{p.tag}</span>
-              </div>
-            </div>
-
-            {/* Content Body */}
-            <div className="showcase-card-body">
-              <h2 className="showcase-card-title">{p.title}</h2>
-              <p className="showcase-card-desc">{p.desc}</p>
-
-              {/* Micro-feature pills */}
-              <div className="showcase-pill-list">
-                {p.pills.map((pill, pi) => (
-                  <span key={pi} className="showcase-pill">
-                    <CheckCircle2 size={12} style={{ color: "var(--gold)" }} /> {pill}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Organic Commitment & Farmer Pledge Banner */}
-      <div className="guarantee-banner">
-        <div className="eyebrow" style={{ color: "var(--gold)", fontWeight: 700 }}>
-          {isMr ? "🌱 आमचे शेतकरी वचन" : "🌱 OUR ORGANIC PLEDGE"}
-        </div>
-        <h3 className="serif" style={{ fontSize: "clamp(22px, 3vw, 32px)", color: "var(--green)", margin: "8px 0 12px" }}>
-          {isMr ? "अस्सल देवगड हापूसची शुद्धता आणि आरोग्याची हमी" : "Guaranteed Authenticity, Purity & Natural Health"}
-        </h3>
-        <p style={{ maxWidth: 680, margin: "0 auto", color: "var(--muted)", fontSize: 15, lineHeight: 1.65 }}>
-          {isMr
-            ? "आम्ही रासायनिक कीटकनाशके, कृत्रिम इथिलीन किंवा कार्बाईडचा अजिबात वापर करत नाही. निसर्गाने ज्या पद्धतीने हापूस घडवला आहे, त्याच शुद्ध रूपात आम्ही तो आपल्यापर्यंत पोहोचवतो."
-            : "No calcium carbide, no artificial ethylene, and no hazardous chemical washes. We deliver Alphonso in its purest, most aromatic form directly from our Devgad orchard."}
-        </p>
-
-        {/* 3 Pillar Commitments */}
-        <div className="guarantee-grid">
-          <div className="guarantee-item">
-            <div className="guarantee-item-icon">🚫</div>
-            <h4>{isMr ? "१००% शून्य कार्बाईड" : "100% Zero Carbide"}</h4>
-            <p>
-              {isMr
-                ? "पारंपरिक भाताच्या पेंढ्यात नैसर्गिक तापमानावर पिकवला जातो, ज्यामुळे नैसर्गिक सुगंध टिकून राहतो."
-                : "Slow-ripened naturally in ambient rice straw beds to preserve intense aroma and vitamins."}
-            </p>
-          </div>
-
-          <div className="guarantee-item">
-            <div className="guarantee-item-icon">🌳</div>
-            <h4>{isMr ? "झाडावर पक्वता व तोडणी" : "Tree-Matured Harvest"}</h4>
-            <p>
-              {isMr
-                ? "आंबा झाडावर परिपूर्ण पक्व झाल्यावरच अनुभवी हातानिशी देठासह अलगद काढला जातो."
-                : "Hand-picked strictly at physiological maturity so each mango achieves optimum brix sweetness."}
-            </p>
-          </div>
-
-          <div className="guarantee-item">
-            <div className="guarantee-item-icon">📦</div>
-            <h4>{isMr ? "थेट बागेतून पॅकिंग" : "Direct Orchard Dispatch"}</h4>
-            <p>
-              {isMr
-                ? "कोणताही मध्यस्थ नाही. देवगड नारिंग्रे बागेतून प्रतवारी करून थेट आपल्या घरी पोहोचवले जाते."
-                : "Zero middlemen. Graded, cushioned with straw, and shipped straight from our farm to you."}
-            </p>
-          </div>
-        </div>
-
-        {/* Call to Actions */}
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 14 }}>
-          <Link className="btn gold" href="/shop" style={{ padding: "12px 24px", fontSize: 15 }}>
-            {t.hero.shopBtn} <ArrowRight size={16} />
-          </Link>
-          <a
-            className="btn"
-            href={`https://wa.me/919552050093?text=${waMessage}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              background: "#157541",
-              color: "#fff",
-              border: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "12px 22px",
-              fontSize: 15,
-            }}
-          >
-            <MessageCircle size={18} />
-            {isMr ? "सेंद्रिय बागेबद्दल चौकशी करा" : "Chat on WhatsApp"}
-          </a>
-        </div>
-      </div>
-    </main>
-  );
+      </section>)}
+    </div>
+  </main>;
 }
