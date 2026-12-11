@@ -187,8 +187,6 @@ export default function Hero3DScrollytelling() {
 
   const inset = useTransform(scrollYProgress, [0, .42], ["inset(6% 5% round 18px)", "inset(0% 0% round 0px)"]);
   const plateOpacity = useTransform(scrollYProgress, [.77, .88], [0, 1]);
-  const plateScale = useTransform(scrollYProgress, [.77, 1], [1.085, 1.025]);
-  const plateTilt = useTransform(scrollYProgress, [.77, 1], [2, 0]);
   const story = t.hero3D;
   const chapters = [
     [story.s1Title, story.s1Sub], [story.s2Title, story.s2Sub],
@@ -210,7 +208,7 @@ export default function Hero3DScrollytelling() {
             loading="lazy"
             decoding="async"
             alt={lang === "mr" ? "ताटात मांडलेले आंबे आणि सोनेरी आंब्याच्या फोडी" : "Whole mangoes and golden cut cheeks on a steel plate"}
-            style={{ opacity: plateOpacity, scale: plateScale, rotateX: plateTilt, transformPerspective: 1100 }}
+            style={{ opacity: plateOpacity }}
           />
         </motion.div>
         <div className={styles.caption}>

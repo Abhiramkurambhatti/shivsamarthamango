@@ -12,7 +12,7 @@
 .display { perspective: 1050px; padding: 13% 5% 6%; }
 .box { position: relative; aspect-ratio: 1.56; transform-style: preserve-3d; background: #a27d46; border-radius: 6px; box-shadow: 1px 9px #846638, 2px 16px #695334, 7px 34px 40px #07190ea8; }
 .tray { position: absolute; inset: 0; border: 7px solid #ac8d5c; border-radius: 5px; overflow: hidden; background: #78643f; }
-.harvest { object-fit: cover; object-position: 46% 45%; transform: scale(1.52); }
+.harvest { object-fit: contain; object-position: center; }
 .shade { position: absolute; inset: 0; background: #151809; }
 .lid { position: absolute; inset: 0; transform-origin: center top; transform-style: preserve-3d; }
 .front,.inside { position: absolute; inset: 0; border-radius: 5px; backface-visibility: hidden; }

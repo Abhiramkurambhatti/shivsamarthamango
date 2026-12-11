@@ -1783,7 +1783,7 @@ function ProductsSection({
                   <td style={{ padding: "14px", display: "flex", alignItems: "center", gap: 12 }}>
                     <div style={{ width: 44, height: 44, borderRadius: 10, overflow: "hidden", background: "#f2eadc", flexShrink: 0, border: "1px solid #e8e3d8" }}>
                       {prod.image_url ? (
-                        <img src={prod.image_url} alt={prod.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <img src={prod.image_url} alt={prod.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
                       ) : (
                         <div style={{ width: "100%", height: "100%", display: "grid", placeItems: "center", fontSize: 18 }}>🥭</div>
                       )}
@@ -3252,7 +3252,7 @@ function ProductFormModal({
                           style={{
                             width: "100%",
                             height: "100%",
-                            objectFit: "cover",
+                            objectFit: "contain",
                             filter: "contrast(1.03) saturate(1.05)",
                           }}
                         />

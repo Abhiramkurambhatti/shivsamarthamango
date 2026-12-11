@@ -90,7 +90,7 @@ export default function StoryPage() {
               <img
                 src="/images/founder-orchard.jpg"
                 alt="Founder inspecting mangoes on tree"
-                style={{ width: "100%", height: 320, objectFit: "cover", borderRadius: 18 }}
+                style={{ width: "100%", height: 320, objectFit: "contain", borderRadius: 18 }}
               />
               <span style={{ display: "block", fontSize: 12, color: "var(--muted)", marginTop: 6, fontStyle: "italic" }}>
                 {isMr
@@ -115,7 +115,7 @@ export default function StoryPage() {
               <img
                 src="/images/founder-harvest.jpg"
                 alt="Harvest and straw bed grading"
-                style={{ width: "100%", height: 320, objectFit: "cover", borderRadius: 18 }}
+                style={{ width: "100%", height: 320, objectFit: "contain", borderRadius: 18 }}
               />
               <span style={{ display: "block", fontSize: 12, color: "var(--muted)", marginTop: 6, fontStyle: "italic" }}>
                 {isMr

@@ -13,7 +13,7 @@
 @keyframes appear { from { opacity: .25; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media(max-width:700px) { .track { height: 440svh; } .caption { bottom: 10%; } }
 @media(prefers-reduced-motion:reduce) { .track { height: auto; } .stage { position: relative; height: min(680px,82svh); min-height: 350px; } .picture { clip-path: none !important; } .picture canvas { display: none; } .words { animation: none; } }
-.plate { object-position: 54% 64%; transform-origin: 55% 65%; }
+.picture .plate { object-fit: contain; background: #442314; }
 @media(prefers-reduced-motion:reduce) { .plate { opacity:1 !important; transform:none !important; } }
 
 @media(max-width:700px) and (orientation:portrait){

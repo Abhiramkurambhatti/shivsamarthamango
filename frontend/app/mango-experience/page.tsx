@@ -371,7 +371,7 @@ function DetailsSection() {
               height: "auto",
               display: "block",
               aspectRatio: "16/9",
-              objectFit: "cover",
+              objectFit: "contain",
             }}
           />
           <div

@@ -196,7 +196,7 @@ export default function ProductImageSlider({
               style={{
                 width: "100%",
                 height: "100%",
-                objectFit: "cover",
+                objectFit: "contain",
                 objectPosition: "center",
                 display: "block",
                 filter: "contrast(1.03) saturate(1.06) brightness(1.01)",

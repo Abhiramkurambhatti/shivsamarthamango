@@ -360,7 +360,7 @@ button {
 .dignitary-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -428,7 +428,7 @@ button {
 .founder-photo-wrapper img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -511,14 +511,11 @@ button {
 .product-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   transition: transform .4s ease;
 }
 
-.product:hover .product-img img {
-  transform: scale(1.04);
-}
 
 .product-body {
   padding: 18px;
@@ -655,7 +652,7 @@ button {
 .showcase-card-img-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   transition: transform 0.5s ease;
 }
 
@@ -1535,7 +1532,7 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 .packing-options span { font-size:.83rem; margin-top:4px; }
 #products-catalog .packing-options + article { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
 #products-catalog .packing-options + article .catalog-photo { height:auto; }
-.packing-photo { width:100%; height:100%; position:absolute; inset:0; object-fit:cover; }
+.packing-photo { width:100%; height:100%; position:absolute; inset:0; object-fit:contain; }
 #products-catalog .packing-options + article .catalog-details { padding:clamp(20px,3vw,50px) !important; }
 .packing-checkout { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:28px; }
 .packing-checkout > * { min-width:0; }
@@ -1561,7 +1558,7 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 }
 
 /* Cultivar photographs and orchard shop */
-.cultivar-photo,.cultivar-lineage { width:100%; height:100%; display:block; object-fit:cover; }
+.cultivar-photo,.cultivar-lineage { width:100%; height:100%; display:block; object-fit:contain; }
 .cultivar-lineage { display:flex; flex-direction:column; justify-content:center; align-items:center; background:radial-gradient(ellipse at top right,#577349,#183b2f 70%); color:#f4dfaa; line-height:1.12; }
 .cultivar-lineage small { font:600 .72rem/1.4 inherit; margin-bottom:1em; }
 .cultivar-lineage i { font-family:Georgia,serif; font-size:clamp(22px,3vw,56px); }
@@ -1582,7 +1579,7 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 .harvest-cover p { color:#eed4a2; font-size:.8rem; letter-spacing:.08em; }
 .harvest-cover h1 { font:500 clamp(3rem,6vw,6rem)/1.06 'Playfair Display',Georgia,serif; color:inherit; margin:20px 0; }
 .harvest-cover a { display:inline-flex; align-items:center; gap:10px; color:inherit; border-bottom:1px solid #c6b48b; padding-bottom:4px; }
-.harvest-cover img { width:100%; height:100%; max-height:430px; object-fit:cover; }
+.harvest-cover img { width:100%; height:100%; max-height:430px; object-fit:contain; }
 .harvest-list { padding-block:clamp(32px,5vw,80px); scroll-margin-top:90px; }
 .harvest-list h2 { font-size:clamp(32px,4vw,57px); margin:0; }
 .harvest-filters { display:flex; flex-wrap:wrap; gap:7px; margin:20px 0 30px; }
@@ -1594,7 +1591,6 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 .harvest-entries article:nth-child(even) .catalog-photo { order:1; }
 .harvest-entries .catalog-details { padding:clamp(20px,3.5vw,54px) !important; min-width:0; }
 .harvest-entries h3 { font-size:clamp(26px,3vw,46px) !important; }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) { .cultivar-photo { transition:transform .45s ease; } a:hover > .cultivar-photo,button:hover .cultivar-photo { transform:scale(1.025); } }
 @media(max-width:700px) {
   .harvest-cover,.harvest-entries article { grid-template-columns:1fr; }
   .harvest-cover img { height:190px; }
@@ -1670,8 +1666,6 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 @media(prefers-reduced-motion:no-preference){
   .basket-panel[open]{animation:basket-enter .25s ease-out}
   .basket-trigger span,[data-store-route]:not([data-store-route=home]){animation:store-enter .28s ease-out}
-  [data-store-route=shop] .catalog-photo img{transition:transform .45s}
-  @media(hover:hover){[data-store-route=shop] .catalog-photo:hover img{transform:scale(1.035)}}
   @keyframes basket-enter{from{transform:translateX(100%)}}
   @keyframes store-enter{from{opacity:.65;translate:0 3px}}
 }
@@ -1680,10 +1674,6 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 [data-store-route=contact] .field:focus-within label{color:var(--green)}
 @media(prefers-reduced-motion:no-preference){
   [data-store-route=gallery] dialog[open] img{animation:store-enter .22s ease-out}
-  @supports(animation-timeline:view()){
-    [data-store-route=story] .founder-photo-wrapper img{animation:orchard-focus linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
-    @keyframes orchard-focus{from{scale:1.045}to{scale:1}}
-  }
   @supports(animation-timeline:scroll()){
     .heritage-progress{position:fixed;inset:0 0 auto;height:3px;background:var(--gold);transform-origin:left;z-index:200;animation:read-heritage linear;animation-timeline:scroll(root)}
     @keyframes read-heritage{from{scale:0 1}to{scale:1 1}}
@@ -1739,7 +1729,7 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 .farm-orders-head h1 { text-wrap:balance; }
 .farm-orders-head a { border-radius:0; border:0; padding:0; color:#f4daa4; }
 .shop-harvest-photo { position:relative; min-height:180px; }
-.shop-harvest-photo img { object-fit:cover; object-position:center 47%; }
+.shop-harvest-photo img { object-fit:contain; object-position:center 47%; }
 .farm-orders .desk-selection { padding-block:clamp(28px,4vw,56px); }
 .farm-orders .desk-selection>h2,.farm-orders .desk-choice strong { font-family:'Playfair Display',Georgia,serif; }
 .farm-orders .desk-selection>h2 { font-size:clamp(26px,3vw,42px); }
@@ -1760,7 +1750,7 @@ html[data-brand-intro="playing"] { overflow: hidden; }
 [data-store-route=farming] .feature-showcase-grid { grid-template-columns:minmax(0,1fr); }
 [data-store-route=farming] .feature-showcase-card { display:grid; padding:0; overflow:hidden; border-radius:12px; }
 [data-store-route=farming] .showcase-card-img-wrap { display:grid; grid-template-rows:auto auto; align-content:center; margin:0; border-radius:0; height:auto; }
-[data-store-route=farming] .showcase-card-img-wrap img { display:block; width:100%; height:clamp(260px,58vh,510px); object-fit:contain; transform:none; }
+[data-store-route=farming] .showcase-card-img-wrap img { display:block; width:100%; height:clamp(240px,52vh,460px); padding:clamp(14px,3vw,32px); box-sizing:border-box; object-fit:contain; transform:none; }
 [data-store-route=farming] .showcase-card-tag { position:static; padding:8px 14px; background:var(--soft); color:var(--ink); }
 [data-store-route=farming] .showcase-card-body { padding:clamp(20px,4vw,52px); align-self:center; }
 [data-store-route=contact] .story-grid { align-items:start; }
