@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ArrowLeft } from "lucide-react";
+import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { whatsappUrl } from "@/lib/config";
 import { stories } from "./stories";
 import credits from "./credits.json";
+import Flythrough from "./Flythrough";
 import s from "./heritage.module.css";
 
 const captions: Record<string, string[]> = {
@@ -59,12 +60,7 @@ export default function Heritage({ slug }: { slug?: string }) {
       <h2>{lang ? "संबंधित वारसा" : "Related stories"}</h2>
       <div className={s.related}>{related?.map(item => <Link key={item.slug} href={`/heritage/${item.slug}`}><Photo name={item.photo} lang={lang} /><strong>{item.title[lang]}</strong><ArrowUpRight size={19}/></Link>)}</div>
     </article> : <>
-      <header className={s.hero}><Photo name="coast" lang={lang} wide priority />
-        <div><span>{lang ? "महाराष्ट्राचा दक्षिण कोकण" : "Southern Konkan, Maharashtra"}</span><h1>{home}</h1>
-          <p>{lang ? "मालवणच्या होड्यांपासून देवगडच्या आंब्यांच्या वाडीपर्यंत, किनाऱ्याचे जग सात कथांतून अनुभवा." : "From Malvan’s fishing boats to the mango wadis of Devgad, discover a coast through seven stories."}</p>
-          <a href="#visit-devgad">{lang ? "जवळची ठिकाणे पाहा" : "Explore nearby places"} <ArrowDown size={16}/></a>
-        </div>
-      </header>
+      <Flythrough lang={lang}/>
       <section id="visit-devgad" className={s.places} aria-labelledby="places-title">
         <h2 id="places-title">{lang ? "देवगडच्या आसपास फिरायला" : "Places to visit around Devgad"}</h2>
         <div>{places.map(place => <article key={place.photo}><Photo name={place.photo} lang={lang}/>
