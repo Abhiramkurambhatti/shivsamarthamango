@@ -104,7 +104,7 @@ export default function Flythrough({lang}:{lang:number}) {
           sheets.clear();delete el.dataset.active;
         };
         if(canvasMode){if(ctx)loadSheet(0);else fail();}
-        else{video.addEventListener("canplaythrough",show);video.addEventListener("progress",buffer);video.addEventListener("seeked",schedule);video.addEventListener("error",fail);video.src="/assets/konkan-heritage.mp4";video.load();}
+        else{video.addEventListener("canplaythrough",show);video.addEventListener("progress",buffer);video.addEventListener("seeked",schedule);video.addEventListener("error",fail);video.src=innerWidth<=740?"/assets/konkan-heritage-mobile.mp4":"/assets/konkan-heritage.mp4";video.load();}
       }
       configure();media.addEventListener("change",configure);
       removePreference=()=>media.removeEventListener("change",configure);
