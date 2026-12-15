@@ -40,7 +40,7 @@ export default function FarmingPage() {
         if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
         root.dataset.motion = "on";
         video.preload = "auto";
-        video.src = `/media/farming/orchard-${innerWidth <= 760 ? 640 : 1152}.mp4`;
+        video.src = `/media/farming/orchard-${innerWidth <= 760 ? 960 : 1280}.mp4`;
         const layers = Array.from(media.querySelectorAll<HTMLElement>("[data-photo]"));
         const chapters = Array.from(root.querySelectorAll<HTMLElement>("[data-chapter]"));
         let desired = 0;
@@ -95,11 +95,11 @@ export default function FarmingPage() {
   return <main ref={track} className={styles.journey}>
     <div ref={stage} className={styles.stage} aria-hidden="true">
       <video ref={film} poster={stills[0]} muted playsInline preload="none"/>
-      {photos.map(src=><div key={src} data-photo className={styles.layer}><Image fill src={src} sizes="(max-width:760px) 100vw, 58vw" alt=""/></div>)}
+      {photos.map(src=><div key={src} data-photo className={styles.layer}><Image fill quality={88} src={src} sizes="(max-width:760px) 100vw, 58vw" alt=""/></div>)}
     </div>
     <div className={styles.chapters}>
       {titles.map((title,i)=><section key={anchors[i]} id={anchors[i]} data-chapter className={styles.chapter}>
-        <figure className={styles.still}><Image fill alt={alt[i]} src={images[i]} sizes="(max-width:760px) 100vw, 58vw" priority={i===0}/></figure>
+        <figure className={styles.still}><Image fill quality={88} alt={alt[i]} src={images[i]} sizes="(max-width:760px) 100vw, 58vw" priority={i===0}/></figure>
         <div className={styles.copy}>
           <p className={styles.kicker}>{i===0 ? <><MapPin size={15}/> {text("Naringre · Devgad · Sindhudurg","नारिंग्रे · देवगड · सिंधुदुर्ग")}</> : <>{String(i+1).padStart(2,"0")} / 08 <span/> {subjects[i][mr?1:0]}</>}</p>
           {i===0 ? <h1>{title}</h1> : <h2>{title}</h2>}
