@@ -80,9 +80,10 @@ export default function Flythrough({lang}:{lang:number}) {
           loadSheet(sheet);loadSheet(sheet+(target>=position?1:-1));
           const im=sheets.get(sheet);
           if(!ctx||!im?.naturalWidth||lastPaint===n)return;
-          const scale=Math.max(canvas.width/768,canvas.height/432);
+          const frameWidth=im.naturalWidth/4, frameHeight=im.naturalHeight/2;
+          const scale=Math.max(canvas.width/frameWidth,canvas.height/frameHeight);
           const w=canvas.width/scale,h=canvas.height/scale;
-          ctx.drawImage(im,(n%4)*768+(768-w)/2,(Math.floor(n/4)%2)*432+(432-h)/2,w,h,0,0,canvas.width,canvas.height);
+          ctx.drawImage(im,(n%4)*frameWidth+(frameWidth-w)/2,(Math.floor(n/4)%2)*frameHeight+(frameHeight-h)/2,w,h,0,0,canvas.width,canvas.height);
           lastPaint=n;
         }
         function tick(){

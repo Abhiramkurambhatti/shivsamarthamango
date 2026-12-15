@@ -25,3 +25,15 @@
 .track[data-fallback=true]{height:auto}.track[data-fallback=true] .stage{display:none}.track[data-fallback=true] .cards{display:block}
 @media(max-width:740px){.track{height:450vh}.caption{bottom:15%;width:76%}.caption h2{font-size:clamp(2.25rem,9vw,3.7rem)}.identity{right:5%}.cards article{grid-template-columns:1fr}.dots{right:0}.shade{background:linear-gradient(0deg,#22170ddb,transparent 68%),linear-gradient(180deg,#19231b65,transparent 25%)}}
 @media(prefers-reduced-motion:reduce){.track{height:auto}.stage{display:none}.cards{display:block}}
+
+/* Give landscape footage a shorter, full-width frame on tall phones. */
+@media(max-width:740px) and (orientation:portrait) and (min-height:620px){
+  .stage{background:#172f26}
+  .poster,.stage video,.stage canvas{top:max(108px,14%);height:calc(59% - max(108px,14%))}
+  .identity{top:max(78px,9%)}
+  .shade{background:none}
+  .caption{bottom:auto;top:61%;width:87%;text-shadow:none}
+  .caption h2{font-size:clamp(2rem,7.6vw,3.2rem)}
+  .dots{top:36%}
+  .cue{bottom:2%}
+}
