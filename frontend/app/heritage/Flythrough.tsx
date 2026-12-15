@@ -40,9 +40,33 @@ export default function Flythrough({lang}:{lang:number}) {
         const sheets=new Map<number,HTMLImageElement>();
         function show(){if(!closed){ready=true;setLoading(false);schedule();}}
         function fail(){if(!closed){cleanup();setLoading(false);setFallback(true);}}
-        function buffer(){
-          const end=video.buffered.length?video.buffered.end(0):0;
-          el.style.setProperty("--loaded",String(Math.max(.06,Math.min(1,end/(video.duration||30)))));
+        const controller = new AbortController();
+        let localFilm: string | undefined;
+        async function prepareFilm() {
+          try {
+            const url = innerWidth <= 740 ? "/assets/konkan-heritage-mobile.mp4" : "/assets/konkan-heritage.mp4";
+            const response = await fetch(url, {signal:controller.signal});
+            if (!response.ok) throw new Error("Film unavailable");
+            const length = Number(response.headers.get("content-length"));
+            const reader = response.body?.getReader();
+            let blob: Blob;
+            if (reader) {
+              const chunks: ArrayBuffer[] = [];
+              let bytes = 0;
+              while (true) {
+                const {done,value} = await reader.read();
+                if (done) break;
+                chunks.push(new Uint8Array(value).buffer);
+                bytes += value.byteLength;
+                if (length) el.style.setProperty("--loaded",String(Math.min(.98,bytes/length)));
+              }
+              blob = new Blob(chunks,{type:"video/mp4"});
+            } else blob = await response.blob();
+            if (closed) return;
+            localFilm = URL.createObjectURL(blob);
+            video.src = localFilm;
+            video.load();
+          } catch { if (!closed) fail(); }
         }
         function loadSheet(n:number){
           if(n<0||n>=90||sheets.has(n))return;
@@ -94,17 +118,18 @@ export default function Flythrough({lang}:{lang:number}) {
           });
         }
         window.addEventListener("resize",resize);resize();
-        const timer=window.setTimeout(()=>{if(!ready){if(!canvasMode&&video.readyState>=2)show();else fail();}},10000);
+        const timer=window.setTimeout(()=>{if(!ready){if(!canvasMode&&video.readyState>=2)show();else fail();}},60000);
         cleanup=()=>{
           closed=true;clearTimeout(timer);io.disconnect();trigger.kill();cancelAnimationFrame(raf);cancelAnimationFrame(resizeRaf);
           window.removeEventListener("resize",resize);
-          video.removeEventListener("canplaythrough",show);video.removeEventListener("progress",buffer);video.removeEventListener("seeked",schedule);video.removeEventListener("error",fail);
+          video.removeEventListener("canplaythrough",show);controller.abort();video.removeEventListener("seeked",schedule);video.removeEventListener("error",fail);
           if(video.hasAttribute("src")){video.removeAttribute("src");video.load();}
+          if(localFilm)URL.revokeObjectURL(localFilm);
           for(const im of sheets.values())im.onload=im.onerror=null;
           sheets.clear();delete el.dataset.active;
         };
         if(canvasMode){if(ctx)loadSheet(0);else fail();}
-        else{video.addEventListener("canplaythrough",show);video.addEventListener("progress",buffer);video.addEventListener("seeked",schedule);video.addEventListener("error",fail);video.src=innerWidth<=740?"/assets/konkan-heritage-mobile.mp4":"/assets/konkan-heritage.mp4";video.load();}
+        else{video.addEventListener("canplaythrough",show);video.addEventListener("seeked",schedule);video.addEventListener("error",fail);void prepareFilm();}
       }
       configure();media.addEventListener("change",configure);
       removePreference=()=>media.removeEventListener("change",configure);
