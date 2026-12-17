@@ -29,7 +29,7 @@
 /* Give landscape footage a shorter, full-width frame on tall phones. */
 @media(max-width:740px) and (orientation:portrait) and (min-height:620px){
   .stage{background:#172f26}
-  .poster,.stage video,.stage canvas{top:max(108px,14%);height:calc(59% - max(108px,14%))}
+  .poster,.stage video,.stage canvas{top:36%;height:auto;aspect-ratio:16/9;transform:translateY(-50%);object-fit:contain;max-height:45%}
   .identity{top:max(78px,9%)}
   .shade{background:none}
   .caption{bottom:auto;top:61%;width:87%;text-shadow:none}

@@ -92,8 +92,12 @@ export default function Flythrough({lang}:{lang:number}) {
           if(Math.abs(target-position)<.00035)position=target;
           if(canvasMode)draw();
           else if(!video.seeking&&video.readyState>=2){
-            const t=position*Math.max(0,video.duration-1/24);
-            if(Math.abs(video.currentTime-t)>.025)video.currentTime=t;
+            // Seek to the centre of a source frame, including when scrolling backwards.
+            const frames = Math.max(1, Math.round(video.duration * 24));
+            const frame = Math.round(position * (frames - 1));
+            if (Math.floor(video.currentTime * 24) !== frame) {
+              video.currentTime = (frame + 0.5) / 24;
+            }
           }
           const next=beats.reduce((acc,v,i)=>position>=v.at?i:acc,0);
           if(next!==index.current){index.current=next;setChapter(next);}
