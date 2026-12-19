@@ -37,25 +37,28 @@ export default function HomeClient({ products, packs, guides }: { products: any[
   const dignitariesList = [
     {
       img: "/images/trust-shivraj.jpg",
+      width: 1200, height: 1600,
       name: t.dignitaries.dignitary1Name,
       role: t.dignitaries.dignitary1Role,
       desc: t.dignitaries.dignitary1Desc,
     },
     {
       img: "/images/trust-rijiju.jpg",
+      width: 1194, height: 1351,
       name: t.dignitaries.dignitary2Name,
       role: t.dignitaries.dignitary2Role,
       desc: t.dignitaries.dignitary2Desc,
     },
     {
       img: "/images/trust-mohol.jpg",
-      groupPortrait: true,
+      width: 1200, height: 1600,
       name: t.dignitaries.dignitary3Name,
       role: t.dignitaries.dignitary3Role,
       desc: t.dignitaries.dignitary3Desc,
     },
     {
       img: "/images/trust-police.jpg",
+      width: 1200, height: 1600,
       name: t.dignitaries.dignitary4Name,
       role: t.dignitaries.dignitary4Role,
       desc: t.dignitaries.dignitary4Desc,
@@ -142,8 +145,8 @@ export default function HomeClient({ products, packs, guides }: { products: any[
           <div className="dignitary-grid">
             {dignitariesList.map((d, idx) => (
               <div key={idx} className="dignitary-card">
-                <div className={d.groupPortrait ? "dignitary-img group-portrait" : "dignitary-img"}>
-                  <img src={d.img} alt={d.name} />
+                <div className="dignitary-img">
+                  <img src={d.img} width={d.width} height={d.height} alt={d.name} />
                 </div>
                 <div className="dignitary-body">
                   <h4>{d.name}</h4>
