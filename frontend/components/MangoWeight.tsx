@@ -1,16 +1,19 @@
 import { useState } from "react";
-import type { Product } from "@/lib/products";
+import { packUnits, packLabel, type Product } from "@/lib/products";
 
 export function useMangoWeight(p: Product, mr: boolean) {
   const [choice, choose] = useState("");
-  if (p.category === "gift") {
-    const units = p.available_units?.length ? p.available_units : ["box"];
+  const units = packUnits(p);
+  if (units.length) {
     const unit = units.includes(choice) ? choice : units[0];
-    const labels:Record<string,string> = {box:p.weight_kg+" kg", dozen:mr ? "१२ आंबे" : "12 mangoes", grams:"500 g", kg:"1 kg"};
-    const label = labels[unit] || unit;
-    const selector = <div className="fruit-grade"><div id="pack-options-title" tabIndex={-1}>
-      {units.map(u => <button key={u} type="button" aria-pressed={unit === u} onClick={() => choose(u)}>{labels[u] || u}</button>)}
-    </div></div>;
+    const label = packLabel(p, unit, mr);
+    const selector = <div className="fruit-grade">
+      <strong id="pack-options-title" tabIndex={-1}>{mr ? "पॅकचे वजन / प्रमाण" : "Pack size"}</strong>
+      <div className="grade-grid">{units.map(u => <button key={u} type="button" aria-pressed={unit === u} onClick={() => choose(u)}>
+        <span>{packLabel(p, u, mr)}</span>
+        <small>₹{Number(p.unit_prices?.[u] || p.price).toLocaleString("en-IN")}</small>
+      </button>)}</div>
+    </div>;
     return {selector, inquiry:"", askLabel:"", unit, fruitRange:undefined, currentPrice:Number(p.unit_prices?.[unit] || p.price),
       currentUnitLabel:label, orderLabel:label};
   }

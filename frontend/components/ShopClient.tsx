@@ -8,7 +8,7 @@ import { Phone, Check } from "lucide-react";
 import { useStore } from "./StoreProvider";
 import ProductCard from "./ProductCard";
 import VarietyVisual from "./VarietyVisual";
-import type { Product } from "@/lib/products";
+import { packUnits, packLabel, type Product } from "@/lib/products";
 import { BUSINESS_PHONE } from "@/lib/config";
 
 export default function ShopClient({ products }: { products: Product[] }) {
@@ -21,15 +21,18 @@ export default function ShopClient({ products }: { products: Product[] }) {
       <h2>{mr ? "१. आंब्याचा वाण निवडा" : "1. Choose your mango"}</h2>
       <p style={{fontSize:14, marginBottom:16}}>{mr ? "इतर वाणांची चौकशी करा — तोतापुरी, दशहरी, लंगडा" : "Ask about other varieties — Totapuri, Dasheri and Langra"}</p>
           <div className="desk-varieties" role="group" aria-label={mr ? "आंब्याचे वाण" : "Mango varieties"}>
-        {products.map(p => <button key={p.slug} aria-pressed={selected?.slug === p.slug} onClick={() => {
+        {products.map(p => {
+          const unit = packUnits(p)[0] || "dozen";
+          const price = p.unit_prices?.[unit];
+          return <button key={p.slug} aria-pressed={selected?.slug === p.slug} onClick={() => {
           setSlug(p.slug);
           requestAnimationFrame(() => { const heading = document.getElementById("pack-options-title"); heading?.focus({preventScroll:true}); heading?.scrollIntoView({block:"center", behavior:"instant"}); });
         }}>
           <span className="desk-thumb"><VarietyVisual p={p} mr={mr}/></span>
           <span className="desk-choice"><strong>{mr ? p.name_mr || p.name : p.name}</strong>{selected?.slug === p.slug && <Check size={18}/>}</span>
-          {p.unit_prices?.dozen && <span>{p.mango_ranges && (mr ? "सुरुवात " : "From ")}₹{p.unit_prices.dozen.toLocaleString("en-IN")} / {mr ? "१२ आंबे" : "12 mangoes"}</span>}
+          {price && <span>{p.mango_ranges && (mr ? "सुरुवात " : "From ")}₹{price.toLocaleString("en-IN")} / {packLabel(p, unit, mr)}</span>}
           <small className={styles.stock}>{p.stock_quantity > 0 ? (mr ? "उपलब्ध" : "In stock") : (mr ? "उपलब्धता विचारा" : "Enquire about availability")}</small>
-        </button>)}
+        </button>})}
       </div>
       {selected ? <ProductCard key={selected.slug} p={selected} orderDesk /> : <p>{mr ? "सध्या वाण उपलब्ध नाहीत." : "No varieties are currently listed."}</p>}
       <details className="shop-delivery"><summary>{mr ? "माझ्या पिनकोडवर डिलिव्हरी मिळेल का?" : "Can you deliver to my PIN code?"}</summary><PincodeEstimator /></details>

@@ -19,9 +19,27 @@ export type Product = {
   is_active?: boolean;
 };
 
+export function packUnits(p: Product) {
+  if (p.category === "gift") return p.available_units?.length ? p.available_units : ["box"];
+  if (p.mango_ranges != null || !["hapus", "other"].includes(p.category || "")) return [];
+  return (p.available_units || []).filter(unit =>
+    ["box", "dozen", "grams", "kg"].includes(unit) && Number(p.unit_prices?.[unit]) > 0
+  );
+}
+
+export function packLabel(p: Product, unit: string, mr: boolean) {
+  const labels: Record<string, string> = {
+    box: p.weight_kg + (mr ? " किलो पेटी" : " kg box"),
+    dozen: mr ? "१२ आंबे" : "12 mangoes",
+    grams: mr ? "५०० ग्रॅम" : "500 g",
+    kg: mr ? "१ किलो" : "1 kg"
+  };
+  return labels[unit] || unit;
+}
+
 export async function getProducts(): Promise<Product[]> {
  try { const r=await fetch(`${API_URL}/products/`,{cache:"no-store"}); if(!r.ok) return []; const d=await r.json(); const products: Product[] = d.results || d;
- return products.filter(p => p.category === "kaju" || p.category === "gift" ||
+ return products.filter(p => p.category === "kaju" || packUnits(p).length > 0 ||
    (p.mango_ranges?.some(r => r.active && r.price) && p.available_units?.includes("dozen") && Number(p.unit_prices?.dozen) > 0))
    .map(p => p.mango_ranges ? {...p, description:p.description?.replace(/\d+\s*[–-]\s*\d+ g per mango\.?/i, ""), description_mr:p.description_mr?.replace(/प्रति आंबा \d+[–-]\d+ ग्रॅम\.?/, "")} : p)
    .map(product => /^ratnagiri (hapus|alphonso|mango)$/i.test(product.name.trim())

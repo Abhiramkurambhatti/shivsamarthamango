@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { getProducts } from "@/lib/products";
+import { getProducts, packUnits } from "@/lib/products";
 import { KajuProduct } from "@/app/kaju/Kaju";
 import ProductDetail from "./ProductDetail";
 
@@ -22,7 +22,7 @@ export default async function ProductPage({params}: Props) {
     item.name.trim().toLowerCase() === product.name.trim().toLowerCase());
   const data = {"@context":"https://schema.org","@type":"Product",name:product.name,
     description:product.description, sku:product.slug, image:product.image_url,
-    offers:{"@type":"Offer",price:product.mango_ranges ? product.unit_prices?.dozen : product.price,priceCurrency:"INR",
+    offers:{"@type":"Offer",price:product.mango_ranges ? product.unit_prices?.dozen : (product.unit_prices?.[packUnits(product)[0]] ?? product.price),priceCurrency:"INR",
       availability:product.stock_quantity > 0 ? "https://schema.org/InStock":"https://schema.org/OutOfStock"}};
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}}/>{product.category === "kaju" ? <KajuProduct key={slug} packs={[product, ...siblings]} detail/> : <ProductDetail p={product}/>}</>;
 }
