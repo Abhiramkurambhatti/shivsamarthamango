@@ -34,6 +34,34 @@ export default function HomeClient({ products, packs, guides }: { products: any[
   });
   const selected = varieties.find(p => p.slug === selectedSlug) ?? varieties[0];
 
+  const dignitariesList = [
+    {
+      img: "/images/trust-shivraj.jpg",
+      name: t.dignitaries.dignitary1Name,
+      role: t.dignitaries.dignitary1Role,
+      desc: t.dignitaries.dignitary1Desc,
+    },
+    {
+      img: "/images/trust-rijiju.jpg",
+      name: t.dignitaries.dignitary2Name,
+      role: t.dignitaries.dignitary2Role,
+      desc: t.dignitaries.dignitary2Desc,
+    },
+    {
+      img: "/images/trust-mohol.jpg",
+      groupPortrait: true,
+      name: t.dignitaries.dignitary3Name,
+      role: t.dignitaries.dignitary3Role,
+      desc: t.dignitaries.dignitary3Desc,
+    },
+    {
+      img: "/images/trust-police.jpg",
+      name: t.dignitaries.dignitary4Name,
+      role: t.dignitaries.dignitary4Role,
+      desc: t.dignitaries.dignitary4Desc,
+    },
+  ];
+
   return (
     <main>
       <BrandPreloader />
@@ -99,6 +127,32 @@ export default function HomeClient({ products, packs, guides }: { products: any[
       <section id="build-your-peti" tabIndex={-1} className="section" style={{ scrollMarginTop: 85, background: "var(--bg)", paddingTop: 50, paddingBottom: 50 }}>
         <div className="container">
           <PetiCustomizer packs={packs} delivery={<PincodeEstimator />} />
+        </div>
+      </section>
+
+      {/* 5. DIGNITARIES & VIP TRUST SHOWCASE */}
+      <section className="section" style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}>
+        <div className="container">
+          <div className="section-head-center">
+            <div className="eyebrow">{t.dignitaries.eyebrow}</div>
+            <h2>{t.dignitaries.title}</h2>
+            <p>{t.dignitaries.lead}</p>
+          </div>
+
+          <div className="dignitary-grid">
+            {dignitariesList.map((d, idx) => (
+              <div key={idx} className="dignitary-card">
+                <div className={d.groupPortrait ? "dignitary-img group-portrait" : "dignitary-img"}>
+                  <img src={d.img} alt={d.name} />
+                </div>
+                <div className="dignitary-body">
+                  <h4>{d.name}</h4>
+                  <div className="dignitary-role">{d.role}</div>
+                  <p className="dignitary-desc">{d.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
