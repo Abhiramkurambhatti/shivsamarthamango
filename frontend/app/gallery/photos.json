@@ -143,19 +143,6 @@
     ]
   },
   {
-    "id": "visit-18",
-    "category": "people",
-    "en": "Marking the occasion",
-    "mr": "भेटीची आठवण",
-    "width": 928,
-    "height": 1049,
-    "widths": [
-      400,
-      800,
-      928
-    ]
-  },
-  {
     "id": 30,
     "category": "people",
     "en": "The mango box presentation",
@@ -230,18 +217,6 @@
     "widths": [
       400,
       696
-    ]
-  },
-  {
-    "id": 17,
-    "category": "people",
-    "en": "A closer look at the gift box",
-    "mr": "भेटपेटीची झलक",
-    "width": 498,
-    "height": 262,
-    "widths": [
-      400,
-      498
     ]
   },
   {

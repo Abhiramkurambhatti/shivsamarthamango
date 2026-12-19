@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { translations } from "@/lib/translations";
+import { visits } from "./visits";
 import archive from "./photos.json";
 import styles from "./gallery.module.css";
 
@@ -16,15 +17,21 @@ const categories = [
   ["coast", "Coast", "किनारा"],
   ["people", "Dignitaries & guests", "मान्यवर आणि पाहुणे"],
 ];
+const library = [...seasonPhotos, ...archive];
+type Photo = typeof library[number];
+const byId = new Map(library.map(photo => [photo.id, photo]));
+const collections = visits.map(visit => ({
+  ...visit,
+  items: visit.ids.map(id => byId.get(id)!),
+}));
 const photos = categories.slice(1).flatMap(([key]) =>
-  [...seasonPhotos, ...archive].filter(photo => photo.category === key)
+  key === "people" ? collections.flatMap(visit => visit.items) : library.filter(photo => photo.category === key)
 );
-type Photo = typeof photos[number];
 
 function Photograph({ photo, mr, sizes, eager = false }: { photo: Photo; mr: boolean; sizes: string; eager?: boolean }) {
   return <img {...photoSources(photo)}
     sizes={sizes} width={photo.width} height={photo.height} alt={mr ? photo.mr : photo.en}
-    loading={eager ? "eager" : "lazy"} decoding="async" />;
+    loading={eager ? "eager" : "lazy"} decoding="async" onLoad={event => { event.currentTarget.dataset.loaded = "true"; }} />;
 }
 
 export default function GalleryPage() {
@@ -43,6 +50,16 @@ export default function GalleryPage() {
   }
   function move(delta: number) {
     setActive(index => ((index ?? 0) + delta + visible.length) % visible.length);
+  }
+
+  function tile(photo: Photo) {
+    return <figure key={photo.id} style={{ flexGrow: photo.width / photo.height }}>
+      <button onClick={() => open(visible.indexOf(photo))} className={styles.tile}>
+        <Photograph photo={photo} mr={mr} sizes="(max-width: 650px) 92vw, (max-width: 1200px) 46vw, 640px" />
+        <span aria-hidden="true"><Expand size={16} /></span>
+      </button>
+      <figcaption>{mr ? photo.mr : photo.en}</figcaption>
+    </figure>;
   }
 
   return <main className={styles.page}>
@@ -72,15 +89,14 @@ export default function GalleryPage() {
         <h2>{key === "people"
           ? (mr ? "मान्यवर आणि पाहुण्यांसोबत शिवसमर्थ हापूस" : "Sharing Shiv Samarth Hapus with dignitaries and guests")
           : (mr ? marathi : en)}</h2>
-        <div className={styles.grid}>
-          {group.map(photo => <figure key={photo.id}>
-            <button onClick={() => open(visible.indexOf(photo))} className={styles.tile}>
-              <Photograph photo={photo} mr={mr} sizes="(max-width: 520px) 94vw, (max-width: 900px) 44vw, 420px" />
-              <span aria-hidden="true"><Expand size={16} /></span>
-            </button>
-            <figcaption>{mr ? photo.mr : photo.en}</figcaption>
-          </figure>)}
-        </div>
+        {key === "people" ? <div className={styles.visits}>
+          {collections.map(({ en, mr: title, items }, index) => (
+            <article key={en} className={styles.visit} data-count={items.length}>
+              <h3><span>{String(index + 1).padStart(2, "0")}</span>{mr ? title : en}</h3>
+              <div className={styles.grid}>{items.map(tile)}</div>
+            </article>
+          ))}
+        </div> : <div className={styles.grid}>{group.map(tile)}</div>}
       </section>;
     })}
     {(category === "all" || category === "harvest") && <SeasonFilm clip="exhibition" mr={mr} />}
