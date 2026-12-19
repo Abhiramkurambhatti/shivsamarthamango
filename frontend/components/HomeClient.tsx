@@ -1,6 +1,8 @@
 "use client";
+import { seasonPhotos, photoSources, SeasonFilm } from "@/components/SeasonMedia";
 
 import { useState } from "react";
+import { OrchardHighlights } from "@/components/OrchardStory";
 import Link from "next/link";
 import { ArrowRight, Leaf, ShieldCheck, Award, Sprout, MapPin, Sparkles } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
@@ -9,6 +11,7 @@ import ProductCard from "@/components/ProductCard";
 import Hero3DScrollytelling from "./Hero3DScrollytelling";
 import BrandPreloader from "./BrandPreloader";
 import OrchardFilm from "./OrchardFilm";
+import { FarmCollections } from "@/app/kaju/Kaju";
 import PetiArrival from "@/components/PetiArrival";
 
 import PetiCustomizer, { type PetiOption } from "@/components/PetiCustomizer";
@@ -31,43 +34,6 @@ export default function HomeClient({ products, packs, guides }: { products: any[
   });
   const selected = varieties.find(p => p.slug === selectedSlug) ?? varieties[0];
 
-  const dignitariesList = [
-    {
-      img: "/images/trust-shivraj.jpg",
-      name: t.dignitaries.dignitary1Name,
-      role: t.dignitaries.dignitary1Role,
-      desc: t.dignitaries.dignitary1Desc,
-    },
-    {
-      img: "/images/trust-rijiju.jpg",
-      name: t.dignitaries.dignitary2Name,
-      role: t.dignitaries.dignitary2Role,
-      desc: t.dignitaries.dignitary2Desc,
-    },
-    {
-      img: "/images/trust-mohol.jpg",
-      groupPortrait: true,
-      name: t.dignitaries.dignitary3Name,
-      role: t.dignitaries.dignitary3Role,
-      desc: t.dignitaries.dignitary3Desc,
-    },
-    {
-      img: "/images/trust-police.jpg",
-      name: t.dignitaries.dignitary4Name,
-      role: t.dignitaries.dignitary4Role,
-      desc: t.dignitaries.dignitary4Desc,
-    },
-  ];
-
-  const galleryPreview = [
-    { img: "/images/gallery-edited/4-400.webp", caption: t.gallery.c1 },
-    { img: "/images/gallery-edited/11-400.webp", caption: t.gallery.c2 },
-    { img: "/images/gallery-edited/2-400.webp", caption: t.gallery.c3 },
-    { img: "/images/gallery-edited/22-400.webp", caption: t.gallery.c4 },
-    { img: "/images/gallery-edited/3-400.webp", caption: t.gallery.c5 },
-    { img: "/images/gallery-edited/30-400.webp", caption: t.gallery.c6 },
-  ];
-
   return (
     <main>
       <BrandPreloader />
@@ -84,7 +50,7 @@ export default function HomeClient({ products, packs, guides }: { products: any[
         <div className="container founder-spread">
           <figure>
             <img loading="lazy" decoding="async" width="1200" height="1600" src="/images/founder-orchard.jpg" alt={isMr ? "बागेत आंबे पाहताना संस्थापक" : "The founder inspecting mangoes in the orchard"} />
-            <figcaption><strong>{t.founder.founderTitle}</strong><span>{t.founder.farmTitle}</span></figcaption>
+            <figcaption><div className="founder-name">MR. RAHULE RAMCHANDRA SHEWALE</div><strong>{t.founder.founderTitle}</strong><span>{t.founder.farmTitle}</span></figcaption>
           </figure>
           <div className="founder-letter">
             <h2 id="founder-heading">{t.founder.eyebrow}</h2>
@@ -92,6 +58,7 @@ export default function HomeClient({ products, packs, guides }: { products: any[
             <Link href="/story">{t.hero.storyBtn} <ArrowRight size={17} /></Link>
           </div>
         </div>
+      <OrchardHighlights mr={isMr}/>
       </section>
 
 
@@ -112,12 +79,13 @@ export default function HomeClient({ products, packs, guides }: { products: any[
             </Link>
           </div>
 
+          <p style={{fontSize:14, marginBottom:16}}>{isMr ? "इतर वाणांची चौकशी करा — तोतापुरी, दशहरी, लंगडा" : "Ask about other varieties — Totapuri, Dasheri and Langra"}</p>
           <div className="packing-options" role="group" aria-label={isMr ? "आंब्याचे प्रकार" : "Mango varieties"}>
             {varieties.map(p => (
               <button type="button" key={p.slug} aria-pressed={selected?.slug === p.slug} onClick={() => selectVariety(p.slug)}>
                 <span className="cultivar-thumb"><VarietyVisual p={p} mr={isMr} /></span>
                 <strong>{isMr ? p.name_mr || p.name : p.name}</strong>
-                {p.available_units?.includes("dozen") && <span>₹{Number(p.unit_prices?.dozen || Math.round(Number(p.price) * .6)).toLocaleString("en-IN")} / {isMr ? "डझन" : "dozen"}</span>}
+                {p.available_units?.includes("dozen") && <span>{p.mango_ranges && (isMr ? "सुरुवात " : "From ")}₹{Number(p.unit_prices?.dozen).toLocaleString("en-IN")} / {isMr ? "१२ आंबे" : "12 mangoes"}</span>}
               </button>
             ))}
           </div>
@@ -134,33 +102,8 @@ export default function HomeClient({ products, packs, guides }: { products: any[
         </div>
       </section>
 
-      {/* 5. DIGNITARIES & VIP TRUST SHOWCASE */}
-      <section className="section" style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}>
-        <div className="container">
-          <div className="section-head-center">
-            <div className="eyebrow">{t.dignitaries.eyebrow}</div>
-            <h2>{t.dignitaries.title}</h2>
-            <p>{t.dignitaries.lead}</p>
-          </div>
-
-          <div className="dignitary-grid">
-            {dignitariesList.map((d, idx) => (
-              <div key={idx} className="dignitary-card">
-                <div className={d.groupPortrait ? "dignitary-img group-portrait" : "dignitary-img"}>
-                  <img src={d.img} alt={d.name} />
-                </div>
-                <div className="dignitary-body">
-                  <h4>{d.name}</h4>
-                  <div className="dignitary-role">{d.role}</div>
-                  <p className="dignitary-desc">{d.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 8. DEVGAD VS OTHER MANGOES COMPARISON GUIDE */}
+      <FarmCollections />
       <MangoComparison guides={guides} />
 
       {/* 9. ORGANIC FARMING & NATURAL PRACTICES */}
@@ -303,11 +246,16 @@ export default function HomeClient({ products, packs, guides }: { products: any[
             </Link>
           </div>
 
+          <SeasonFilm clip="orchard" mr={isMr} />
           <div className="gallery-grid">
-            {galleryPreview.map((item, idx) => (
-              <div key={idx} className="gallery-card">
-                <img src={item.img} alt={item.caption} loading="lazy" decoding="async" />
-                <p>{item.caption}</p>
+            {seasonPhotos.map(photo => (
+              <div key={photo.id} className="gallery-card">
+                <img {...photoSources(photo)} className="season-photo" style={{ objectPosition: photo.position }}
+                  sizes={photo.width > photo.height
+                    ? "(max-width: 640px) 125vw, (max-width: 1100px) 62vw, 540px"
+                    : "(max-width: 640px) 94vw, (max-width: 1100px) 46vw, 400px"}
+                  alt={isMr ? photo.mr : photo.en} loading="lazy" decoding="async" />
+                <p>{isMr ? photo.mr : photo.en}</p>
               </div>
             ))}
           </div>

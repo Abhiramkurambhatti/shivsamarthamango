@@ -80,11 +80,17 @@ export default function OrchardFilm({ extended = false }: { extended?: boolean }
     };
   }, [clip,extended]);
 
+  const title = mr ? "देवगडचा हापूस" : "Devgad Alphonso";
   return <section id={extended ? "alphonso-story" : "mango-opening"} ref={track} className={extended ? styles.track : `${styles.track} ${styles.opening}`}><div className={styles.stage}>
-    <div className={styles.art} style={{ "--poster": `url(/media/hapus/640/${clip}-000.webp)` } as CSSProperties}><img src={`/media/hapus/640/${clip}-000.webp`} srcSet={extended ? undefined : "/media/hapus/640/hero-000.webp 640w, /media/hapus/1184/hero-000.webp 1184w"} sizes="(max-width: 700px) 100vw, 76vw" alt="" fetchPriority="high"/><canvas ref={surface} aria-hidden="true"/></div>
-    <div className={styles.copy}><img className={styles.mark} src="/images/brand-intro/shiv-samarth.svg" alt={mr?"शिवसमर्थ देवगड हापूस":"Shiv Samarth Devgad Hapus"}/>
+    <div className={styles.art} style={{ "--poster": `url(/media/hapus/640/${clip}-000.webp)` } as CSSProperties}><img src={`/media/hapus/640/${clip}-000.webp`} srcSet={extended ? undefined : "/media/hapus/640/hero-000.webp 640w, /media/hapus/1184/hero-000.webp 1184w"} sizes="(max-width: 700px) 100vw, 76vw" alt="" fetchPriority="high"/><canvas ref={surface} aria-hidden="true"/>
+      {!extended && <h1 className={styles.frameTitle}>{title}</h1>}
+    </div>
+    <div className={styles.copy}>
+      <div className={styles.titleRow}>
+        <img className={styles.mark} src="/images/brand-intro/shiv-samarth.svg" alt={mr ? "शिवसमर्थ" : "Shiv Samarth"} />
+        {extended && <h1>{title}</h1>}
+      </div>
       <p>{mr?"शेवाळे ॲग्रो फार्म · नारिंग्रे":"Shewale Agro Farm · Naringre"}</p>
-      <h1>{mr?"देवगडचा हापूस":"Devgad Alphonso"}</h1>
       <span>{mr?"आमच्या किनाऱ्यालगतच्या बागेतून, थेट तुमच्या ताटात.":"From our coastal orchard to your table."}</span>
       <Link href="/shop">{mr?"आंबे खरेदी करा":"Shop mangoes"} <ArrowRight size={18}/></Link>
       {extended && <Link href="/">{mr?"मुख्यपृष्ठ":"Back to the farm"}</Link>}

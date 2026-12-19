@@ -17,7 +17,7 @@ const captions: Record<string, string[]> = {
   folk: ["A Dashavatari play at a temple fair", "जत्रेतील दशावतारी नाट्यप्रयोग"],
   temples: ["Kunkeshwar temple, Devgad", "कुणकेश्वर मंदिर, देवगड"],
   fishing: ["Hauling a canoe ashore at Chivla Beach", "चिवला किनाऱ्यावर होडी ओढताना"],
-  orchards: ["Among the mango trees in Naringre", "नारिंग्रेच्या आंब्यांच्या बागेत"],
+  orchards: ["Checking mangoes in Naringre", "नारिंग्रेच्या बागेत आंब्यांची पाहणी"],
 };
 
 const places = [
@@ -28,9 +28,9 @@ const places = [
 
 function Photo({ name, lang, wide = false, priority = false }: { name: string; lang: number; wide?: boolean; priority?: boolean }) {
   const farm = name === "orchards";
-  const base = farm ? "/images/gallery-edited/2" : `/images/konkan/${name}`;
+  const base = farm ? "/images/gallery-edited/season-3" : `/images/konkan/${name}`;
   const small = farm ? 400 : 600;
-  const large = farm ? 1350 : 1500;
+  const large = farm ? 1280 : 1500;
   return <img src={`${base}-${small}.webp`} srcSet={`${base}-${small}.webp ${small}w, ${base}-${large}.webp ${large}w`}
     sizes={wide ? "100vw" : "(max-width: 700px) 94vw, 48vw"} alt={captions[name][lang]}
     loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />;

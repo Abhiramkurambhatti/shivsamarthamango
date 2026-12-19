@@ -33,3 +33,6 @@
  .chapter:nth-child(-n+4) .still{width:100%}
  .copy h1,.copy h2{font-size:clamp(2rem,7.8vw,3.3rem)}.body{line-height:1.5}
 }
+
+.fertilizers { display:flex; gap:10px; flex-wrap:wrap; padding:0; margin:16px 0; list-style:none; }
+.fertilizers li { border:1px solid currentColor; border-radius:24px; padding:6px 16px; font-weight:600; }

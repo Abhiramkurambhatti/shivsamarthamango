@@ -55,7 +55,7 @@ export default function Cart() {
                     </span>
                   </div>
                   <div className="muted" style={{ fontSize: 13, marginTop: 4 }}>
-                    {isMr ? "दर:" : "Rate:"} ₹{i.price.toLocaleString("en-IN")} / {i.unit === "dozen" ? (isMr ? "डझन" : "dozen") : i.unit === "grams" ? (isMr ? "५०० ग्रॅम" : "500g") : i.unit === "kg" ? (isMr ? "किलो" : "kg") : (isMr ? "पेटी" : "box")}
+                    {isMr ? "दर:" : "Rate:"} ₹{i.price.toLocaleString("en-IN")} / {i.unit === "pack" ? i.unitLabel : i.unit === "dozen" ? (isMr ? "१२ आंबे" : "12 mangoes") : i.unit === "grams" ? (isMr ? "५०० ग्रॅम" : "500g") : i.unit === "kg" ? (isMr ? "किलो" : "kg") : (isMr ? "पेटी" : "box")}
                   </div>
                 </div>
 

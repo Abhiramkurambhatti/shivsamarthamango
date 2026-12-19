@@ -13,19 +13,6 @@
     ]
   },
   {
-    "id": 11,
-    "category": "harvest",
-    "en": "Alphonso, sliced and served",
-    "mr": "हापूसच्या फोडी",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
     "id": 12,
     "category": "orchard",
     "en": "A portrait from the farm",
@@ -40,7 +27,7 @@
   },
   {
     "id": 3,
-    "category": "orchard",
+    "category": "harvest",
     "en": "Sorting the harvest",
     "mr": "आंब्यांची निवड",
     "width": 1350,
@@ -78,6 +65,32 @@
     ]
   },
   {
+    "id": 11,
+    "category": "harvest",
+    "en": "Alphonso, sliced and served",
+    "mr": "हापूसच्या फोडी",
+    "width": 1350,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1350
+    ]
+  },
+  {
+    "id": 22,
+    "category": "harvest",
+    "en": "Memories on the shop wall",
+    "mr": "दुकानातील आठवणी",
+    "width": 1350,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1350
+    ]
+  },
+  {
     "id": 55,
     "category": "coast",
     "en": "Boats on the Konkan coast",
@@ -104,84 +117,7 @@
     ]
   },
   {
-    "id": 5,
-    "category": "people",
-    "en": "Opening the gift box",
-    "mr": "भेटपेटी उघडताना",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 7,
-    "category": "people",
-    "en": "A bouquet at the presentation",
-    "mr": "भेटीच्या वेळी पुष्पगुच्छ",
-    "width": 1258,
-    "height": 839,
-    "widths": [
-      400,
-      800,
-      1258
-    ]
-  },
-  {
-    "id": 9,
-    "category": "people",
-    "en": "Sharing a box of Hapus",
-    "mr": "हापूसची पेटी भेट देताना",
-    "width": 1572,
-    "height": 1110,
-    "widths": [
-      400,
-      800,
-      1572
-    ]
-  },
-  {
-    "id": 13,
-    "category": "people",
-    "en": "Gathered for the presentation",
-    "mr": "भेटीसाठी एकत्र",
-    "width": 696,
-    "height": 912,
-    "widths": [
-      400,
-      696
-    ]
-  },
-  {
-    "id": 14,
-    "category": "people",
-    "en": "A mango box for the journey",
-    "mr": "प्रवासासाठी आंब्यांची पेटी",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 15,
-    "category": "people",
-    "en": "A presentation at the office",
-    "mr": "कार्यालयातील भेट",
-    "width": 1572,
-    "height": 1049,
-    "widths": [
-      400,
-      800,
-      1572
-    ]
-  },
-  {
-    "id": 16,
+    "id": "visit-16",
     "category": "people",
     "en": "Conversation across the desk",
     "mr": "कार्यालयातील संवाद",
@@ -194,35 +130,36 @@
     ]
   },
   {
-    "id": 17,
+    "id": "visit-15",
     "category": "people",
-    "en": "A closer look at the gift box",
-    "mr": "भेटपेटीची झलक",
-    "width": 498,
-    "height": 262,
+    "en": "A presentation at the office",
+    "mr": "कार्यालयातील भेट",
+    "width": 1572,
+    "height": 1049,
     "widths": [
       400,
-      498
+      800,
+      1572
     ]
   },
   {
-    "id": 18,
+    "id": "visit-18",
     "category": "people",
     "en": "Marking the occasion",
     "mr": "भेटीची आठवण",
-    "width": 1174,
-    "height": 1327,
+    "width": 928,
+    "height": 1049,
     "widths": [
       400,
       800,
-      1174
+      928
     ]
   },
   {
-    "id": 19,
+    "id": 30,
     "category": "people",
-    "en": "At the shop counter",
-    "mr": "दुकानातील एक क्षण",
+    "en": "The mango box presentation",
+    "mr": "आंब्यांची पेटी भेट",
     "width": 1350,
     "height": 1800,
     "widths": [
@@ -232,62 +169,10 @@
     ]
   },
   {
-    "id": 20,
+    "id": 29,
     "category": "people",
-    "en": "A visit to the shop",
-    "mr": "दुकानाला भेट",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 22,
-    "category": "people",
-    "en": "Memories on the shop wall",
-    "mr": "दुकानातील आठवणी",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 23,
-    "category": "people",
-    "en": "Around the tasting table",
-    "mr": "आंब्यांचा आस्वाद",
-    "width": 1800,
-    "height": 1350,
-    "widths": [
-      400,
-      800,
-      1800
-    ]
-  },
-  {
-    "id": 24,
-    "category": "people",
-    "en": "An afternoon conversation",
-    "mr": "दुपारच्या गप्पा",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 26,
-    "category": "people",
-    "en": "Opening a peti together",
-    "mr": "एकत्र पेटी उघडताना",
+    "en": "Sharing the harvest indoors",
+    "mr": "घरगुती भेट",
     "width": 1350,
     "height": 1800,
     "widths": [
@@ -307,45 +192,6 @@
       400,
       800,
       1012
-    ]
-  },
-  {
-    "id": 29,
-    "category": "people",
-    "en": "Sharing the harvest indoors",
-    "mr": "घरगुती भेट",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 30,
-    "category": "people",
-    "en": "The mango box presentation",
-    "mr": "आंब्यांची पेटी भेट",
-    "width": 1350,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1350
-    ]
-  },
-  {
-    "id": 31,
-    "category": "people",
-    "en": "Guests with the harvest",
-    "mr": "पाहुण्यांसोबत एक क्षण",
-    "width": 1554,
-    "height": 1800,
-    "widths": [
-      400,
-      800,
-      1554
     ]
   },
   {
@@ -375,6 +221,56 @@
     ]
   },
   {
+    "id": 13,
+    "category": "people",
+    "en": "Gathered for the presentation",
+    "mr": "भेटीसाठी एकत्र",
+    "width": 696,
+    "height": 912,
+    "widths": [
+      400,
+      696
+    ]
+  },
+  {
+    "id": 17,
+    "category": "people",
+    "en": "A closer look at the gift box",
+    "mr": "भेटपेटीची झलक",
+    "width": 498,
+    "height": 262,
+    "widths": [
+      400,
+      498
+    ]
+  },
+  {
+    "id": 31,
+    "category": "people",
+    "en": "Guests with the harvest",
+    "mr": "पाहुण्यांसोबत एक क्षण",
+    "width": 1554,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1554
+    ]
+  },
+  {
+    "id": 14,
+    "category": "people",
+    "en": "A mango box for the journey",
+    "mr": "प्रवासासाठी आंब्यांची पेटी",
+    "width": 1350,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1350
+    ]
+  },
+  {
     "id": 34,
     "category": "people",
     "en": "Presenting the farm’s peti",
@@ -385,6 +281,226 @@
       400,
       800,
       1350
+    ]
+  },
+  {
+    "id": 7,
+    "category": "people",
+    "en": "A bouquet at the presentation",
+    "mr": "भेटीच्या वेळी पुष्पगुच्छ",
+    "width": 1258,
+    "height": 839,
+    "widths": [
+      400,
+      800,
+      1258
+    ]
+  },
+  {
+    "id": 5,
+    "category": "people",
+    "en": "Opening the gift box",
+    "mr": "भेटपेटी उघडताना",
+    "width": 1350,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1350
+    ]
+  },
+  {
+    "id": 9,
+    "category": "people",
+    "en": "Sharing a box of Hapus",
+    "mr": "हापूसची पेटी भेट देताना",
+    "width": 1572,
+    "height": 1110,
+    "widths": [
+      400,
+      800,
+      1572
+    ]
+  },
+  {
+    "id": 24,
+    "category": "people",
+    "en": "An afternoon conversation",
+    "mr": "दुपारच्या गप्पा",
+    "width": 1350,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1350
+    ]
+  },
+  {
+    "id": 26,
+    "category": "people",
+    "en": "Opening a peti together",
+    "mr": "एकत्र पेटी उघडताना",
+    "width": 1350,
+    "height": 1800,
+    "widths": [
+      400,
+      800,
+      1350
+    ]
+  },
+  {
+    "id": 23,
+    "category": "people",
+    "en": "Around the tasting table",
+    "mr": "आंब्यांचा आस्वाद",
+    "width": 1800,
+    "height": 1350,
+    "widths": [
+      400,
+      800,
+      1800
+    ]
+  },
+  {
+    "id": "guest-fruit",
+    "category": "people",
+    "en": "Mangoes in hand after opening the box",
+    "mr": "पेटी उघडल्यानंतर हातात हापूस",
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      400,
+      800,
+      960
+    ]
+  },
+  {
+    "id": "guest-library",
+    "category": "people",
+    "en": "A gift of Devgad Hapus",
+    "mr": "देवगड हापूसची भेट",
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      400,
+      800,
+      960
+    ]
+  },
+  {
+    "id": "guest-gathering",
+    "category": "people",
+    "en": "Guests with an open box of mangoes",
+    "mr": "हापूसच्या उघड्या पेटीसह पाहुणे",
+    "width": 694,
+    "height": 1040,
+    "widths": [
+      400,
+      694
+    ]
+  },
+  {
+    "id": "guest-presentation",
+    "category": "people",
+    "en": "Presenting a box of ripe Alphonso",
+    "mr": "पिकलेल्या हापूसची पेटी भेट देताना",
+    "width": 1599,
+    "height": 1069,
+    "widths": [
+      400,
+      800,
+      1599
+    ]
+  },
+  {
+    "id": "guest-reception",
+    "category": "people",
+    "en": "Receiving the open mango box",
+    "mr": "आंब्यांची पेटी स्वीकारताना",
+    "width": 1280,
+    "height": 720,
+    "widths": [
+      400,
+      800,
+      1280
+    ]
+  },
+  {
+    "id": "guest-display",
+    "category": "people",
+    "en": "Guests inspecting the mango selection",
+    "mr": "आंब्यांची पाहणी करताना मान्यवर",
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      400,
+      800,
+      960
+    ]
+  },
+  {
+    "id": "guest-doorway",
+    "category": "people",
+    "en": "A group portrait with the open peti",
+    "mr": "हापूसच्या पेटीसह समूह छायाचित्र",
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      400,
+      800,
+      960
+    ]
+  },
+  {
+    "id": "guest-stall",
+    "category": "people",
+    "en": "A closer look at the exhibition boxes",
+    "mr": "प्रदर्शनातील पेट्यांची पाहणी",
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      400,
+      800,
+      960
+    ]
+  },
+  {
+    "id": "guest-welcome",
+    "category": "people",
+    "en": "A mango box for our guests",
+    "mr": "पाहुण्यांसाठी हापूसची पेटी",
+    "width": 960,
+    "height": 1280,
+    "widths": [
+      400,
+      800,
+      960
+    ]
+  },
+  {
+    "id": "guest-showcase",
+    "category": "people",
+    "en": "Two open boxes at the farm stall",
+    "mr": "शेतकऱ्यांच्या दालनात हापूसच्या दोन पेट्या",
+    "width": 1280,
+    "height": 960,
+    "widths": [
+      400,
+      800,
+      1280
+    ]
+  },
+  {
+    "id": "guest-gift",
+    "category": "people",
+    "en": "Presenting a box at the exhibition",
+    "mr": "प्रदर्शनात हापूसची पेटी भेट देताना",
+    "width": 1280,
+    "height": 960,
+    "widths": [
+      400,
+      800,
+      1280
     ]
   }
 ]

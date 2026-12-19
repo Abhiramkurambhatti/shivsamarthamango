@@ -1,11 +1,12 @@
 "use client";
+import { seasonPhotos, photoSources, SeasonFilm } from "@/components/SeasonMedia";
 
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
 import { translations } from "@/lib/translations";
-import photos from "./photos.json";
+import archive from "./photos.json";
 import styles from "./gallery.module.css";
 
 const categories = [
@@ -13,14 +14,15 @@ const categories = [
   ["orchard", "Orchard", "बाग"],
   ["harvest", "Harvest", "तोडणी"],
   ["coast", "Coast", "किनारा"],
-  ["people", "People & visits", "लोक आणि भेटी"],
+  ["people", "Dignitaries & guests", "मान्यवर आणि पाहुणे"],
 ];
+const photos = categories.slice(1).flatMap(([key]) =>
+  [...seasonPhotos, ...archive].filter(photo => photo.category === key)
+);
 type Photo = typeof photos[number];
 
 function Photograph({ photo, mr, sizes, eager = false }: { photo: Photo; mr: boolean; sizes: string; eager?: boolean }) {
-  const path = (width: number) => `/images/gallery-edited/${photo.id}-${width}.webp`;
-  return <img src={path(photo.widths[0])}
-    srcSet={photo.widths.map(width => `${path(width)} ${width}w`).join(", ")}
+  return <img {...photoSources(photo)}
     sizes={sizes} width={photo.width} height={photo.height} alt={mr ? photo.mr : photo.en}
     loading={eager ? "eager" : "lazy"} decoding="async" />;
 }
@@ -63,16 +65,25 @@ export default function GalleryPage() {
         onClick={() => setCategory(key)}>{mr ? marathi : en}</button>)}
       <span className={styles.count} role="status">{visible.length} {mr ? "छायाचित्रे" : "photographs"}</span>
     </div>
-    <div className={styles.grid}>
-      {visible.map((photo, index) => category === "all" && photo === featured ? null :
-        <figure key={photo.id}>
-          <button onClick={() => open(index)} className={styles.tile}>
-            <Photograph photo={photo} mr={mr} sizes="(max-width: 520px) 94vw, (max-width: 900px) 44vw, (max-width: 1400px) 30vw, 420px" />
-            <span aria-hidden="true"><Expand size={16} /></span>
-          </button>
-          <figcaption>{mr ? photo.mr : photo.en}</figcaption>
-        </figure>)}
-    </div>
+    {categories.slice(1).map(([key, en, marathi]) => {
+      const group = visible.filter(photo => photo.category === key && (category !== "all" || photo !== featured));
+      if (!group.length) return null;
+      return <section key={key} id={key} className={styles.collection}>
+        <h2>{key === "people"
+          ? (mr ? "मान्यवर आणि पाहुण्यांसोबत शिवसमर्थ हापूस" : "Sharing Shiv Samarth Hapus with dignitaries and guests")
+          : (mr ? marathi : en)}</h2>
+        <div className={styles.grid}>
+          {group.map(photo => <figure key={photo.id}>
+            <button onClick={() => open(visible.indexOf(photo))} className={styles.tile}>
+              <Photograph photo={photo} mr={mr} sizes="(max-width: 520px) 94vw, (max-width: 900px) 44vw, 420px" />
+              <span aria-hidden="true"><Expand size={16} /></span>
+            </button>
+            <figcaption>{mr ? photo.mr : photo.en}</figcaption>
+          </figure>)}
+        </div>
+      </section>;
+    })}
+    {(category === "all" || category === "harvest") && <SeasonFilm clip="exhibition" mr={mr} />}
     <footer><Link className="btn gold" href="/shop">{t.hero.shopBtn} <ArrowRight size={16} /></Link></footer>
     <dialog ref={dialog} className={styles.viewer} aria-label={mr ? "छायाचित्र" : "Photograph viewer"}
       onClose={() => setActive(null)}

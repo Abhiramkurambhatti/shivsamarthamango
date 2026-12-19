@@ -10,5 +10,5 @@ export default async function Home() {
       return r.json();
     }).catch(() => ({packs: [], guides: []})),
   ]);
-  return <HomeClient products={products} packs={content.packs} guides={content.guides} />;
+  return <HomeClient products={products.filter(p => p.category !== "kaju")} packs={content.packs} guides={content.guides} />;
 }

@@ -1,7 +1,6 @@
 from rest_framework import viewsets, generics, status
 from rest_framework.decorators import api_view, permission_classes, action
-from rest_framework.permissions import AllowAny, IsAdminUser
-from rest_framework.decorators import throttle_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.response import Response
 from django.db import transaction, IntegrityError
@@ -13,26 +12,19 @@ import json
 from django.db.models import Sum, Count, Q
 from django.conf import settings
 from django.utils import timezone
-from django.contrib.auth import authenticate, login, logout
-from django.core import signing
 from datetime import timedelta
 import calendar
 import os
 import uuid
+import re
 
-from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import authentication_classes
-from .homepage_admin import DashboardAuthentication
+from .portal import PortalSession, Operations, Owner, role, DeliveryOrder, AuditChanges, record
 
-DASHBOARD_AUTH = [DashboardAuthentication, SessionAuthentication]
+DASHBOARD_AUTH = [PortalSession]
 
-from .models import Product, Order, Enquiry
+from .models import Product, Order, Enquiry, ProductPhoto
 from .serializers import ProductSerializer, OrderSerializer, EnquirySerializer
-
-
-class LoginThrottle(AnonRateThrottle):
-    scope = "dashboard_login"
-    rate = "10/min"
 
 
 class SubmissionThrottle(AnonRateThrottle):
@@ -40,7 +32,7 @@ class SubmissionThrottle(AnonRateThrottle):
     rate = "30/min"
 
 
-class StoreViewSet(viewsets.ModelViewSet):
+class StoreViewSet(AuditChanges, viewsets.ModelViewSet):
     authentication_classes = DASHBOARD_AUTH
     public_actions = ()
 
@@ -50,7 +42,10 @@ class StoreViewSet(viewsets.ModelViewSet):
         return super().get_throttles()
 
     def get_permissions(self):
-        return [AllowAny()] if self.action in self.public_actions else [IsAdminUser()]
+        public = self.action in self.public_actions
+        if self.action in ("list", "retrieve") and self.request.query_params.get("all") == "true":
+            public = False
+        return [AllowAny()] if public else [Operations()]
 
 
 class ProductViewSet(StoreViewSet):
@@ -66,7 +61,11 @@ class ProductViewSet(StoreViewSet):
     def get_queryset(self):
         qs = Product.objects.all()
         # If not requesting all products, default to active ones
-        show_all = self.request.user.is_staff
+        level = role(self.request.user)
+        show_all = level == "OWNER"
+        if level == "MANAGER" and (self.action not in self.public_actions or self.request.query_params.get("all") == "true"):
+            qs = self.request.user.membership.products.all()
+            show_all = True
         if not show_all:
             qs = qs.filter(is_active=True)
 
@@ -114,9 +113,16 @@ class OrderViewSet(StoreViewSet):
     serializer_class = OrderSerializer
     public_actions = ("create", "track")
 
+    def get_serializer_class(self):
+        if self.action not in self.public_actions and role(self.request.user) == "STAFF":
+            return DeliveryOrder
+        return OrderSerializer
+
     def get_queryset(self):
         qs = Order.objects.all().order_by("-created_at")
 
+        if role(self.request.user) == "STAFF":
+            return self.request.user.membership.orders.order_by("-created_at")
         order_status = self.request.query_params.get("status")
         if order_status and order_status != "all":
             qs = qs.filter(status=order_status)
@@ -146,12 +152,23 @@ class OrderViewSet(StoreViewSet):
 
     @action(detail=False, methods=["post"])
     def track(self, request):
-        order = Order.objects.filter(order_number__iexact=request.data.get("number", ""),
-                                     phone=request.data.get("phone", "")).first()
+        number = str(request.data.get("number", "")).strip().lstrip("#").strip().upper()
+        phone = re.sub(r"[ ()-]", "", str(request.data.get("phone", ""))).removeprefix("+91")
+        if not re.fullmatch(r"SSH-(?:[A-F0-9]{8}|[A-F0-9]{20})", number):
+            return Response({"detail": "Invalid order number."}, status=400)
+        if phone and not re.fullmatch(r"[6-9][0-9]{9}", phone):
+            return Response({"detail": "Invalid mobile number."}, status=400)
+        # Short legacy references need a second identifier.
+        if len(number) == 12 and not phone:
+            return Response({"detail": "Mobile number required."}, status=400)
+        orders = Order.objects.filter(order_number__iexact=number)
+        fields = ("order_number", "status", "created_at")
+        if phone:
+            orders = orders.filter(phone__in=[phone, "+91"+phone, "+91 "+phone, "+91-"+phone])
+            fields += ("customer_name", "city", "subtotal", "items", "courier_name", "tracking_number")
+        order = orders.first()
         if not order:
             return Response(status=404)
-        fields = ("order_number", "customer_name", "city", "status", "subtotal", "items",
-                  "courier_name", "tracking_number", "created_at")
         return Response({key: getattr(order, key) for key in fields})
 
     def create(self, request, *args, **kwargs):
@@ -191,6 +208,10 @@ class OrderViewSet(StoreViewSet):
         serializer.instance = order
         old_status = order.status
         new_status = serializer.validated_data.get("status", old_status)
+        if role(self.request.user) == "STAFF" and new_status != {
+            "confirmed": "processing", "processing": "shipped", "shipped": "completed"
+        }.get(old_status):
+            raise ValidationError({"status": "This status change is not allowed."})
         if old_status == "cancelled" and new_status != old_status:
             raise ValidationError({"status": "Create a new order to reserve stock again."})
         if new_status == "cancelled" and old_status != new_status:
@@ -253,7 +274,7 @@ def health(request):
 
 @api_view(["GET"])
 @authentication_classes(DASHBOARD_AUTH)
-@permission_classes([IsAdminUser])
+@permission_classes([Owner])
 def admin_summary(request):
     """
     Comprehensive Analytics API supporting:
@@ -433,81 +454,8 @@ def admin_summary(request):
 
 
 @api_view(["POST"])
-@permission_classes([AllowAny])
-@throttle_classes([LoginThrottle])
-def admin_login(request):
-    """
-    Authenticate admin credentials and return a signed session token.
-    Restricted to staff/superuser accounts.
-    """
-    username = request.data.get("username", "").strip()
-    password = request.data.get("password", "")
-
-    if not username or not password:
-        return Response(
-            {"success": False, "error": "Username and password are required."},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    user = authenticate(request, username=username, password=password)
-    if user is None:
-        return Response(
-            {"success": False, "error": "Invalid username or password. Access denied."},
-            status=status.HTTP_401_UNAUTHORIZED
-        )
-
-    if not user.is_active:
-        return Response(
-            {"success": False, "error": "This admin account has been deactivated."},
-            status=status.HTTP_403_FORBIDDEN
-        )
-
-    if not (user.is_staff or user.is_superuser):
-        return Response(
-            {"success": False, "error": "Access denied. Admin privileges required."},
-            status=status.HTTP_403_FORBIDDEN
-        )
-
-    login(request, user)
-    token = signing.dumps({
-        "user_id": user.id,
-        "session": request.session.session_key,
-        "username": user.username,
-        "is_staff": user.is_staff,
-        "is_superuser": user.is_superuser,
-    }, salt="shivsamarth-admin-auth")
-
-    return Response({
-        "success": True,
-        "message": "Authentication successful.",
-        "username": user.username,
-        "is_staff": user.is_staff,
-        "is_superuser": user.is_superuser,
-        "token": token,
-    })
-
-
-@api_view(["GET"])
 @authentication_classes(DASHBOARD_AUTH)
-@permission_classes([IsAdminUser])
-def admin_verify(request):
-    return Response({"authenticated": True, "username": request.user.username,
-                     "is_staff": request.user.is_staff, "is_superuser": request.user.is_superuser})
-
-
-@api_view(["POST"])
-@authentication_classes(DASHBOARD_AUTH)
-@permission_classes([IsAdminUser])
-def admin_logout(request):
-    if request.auth:
-        request.auth.flush()
-    logout(request)
-    return Response({"success": True, "message": "Logged out successfully."})
-
-
-@api_view(["POST"])
-@authentication_classes(DASHBOARD_AUTH)
-@permission_classes([IsAdminUser])
+@permission_classes([Owner])
 def upload_product_image(request):
     """
     Direct upload endpoint for product photos from local device.
@@ -523,8 +471,8 @@ def upload_product_image(request):
     if not files:
         return Response({"error": "No file uploaded. Please select one or more images."}, status=status.HTTP_400_BAD_REQUEST)
 
-    import shutil
-    from PIL import Image, UnidentifiedImageError
+    from io import BytesIO
+    from PIL import Image, ImageOps, UnidentifiedImageError
     formats = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
     validated = []
     for upload in files:
@@ -542,29 +490,16 @@ def upload_product_image(request):
             return Response({"error":"Choose a JPEG, PNG or WebP photo under 12 MB and 32 megapixels."}, status=400)
 
     saved_urls = []
-    frontend_upload_dir = os.path.join(settings.BASE_DIR.parent, "frontend", "public", "uploads")
-    os.makedirs(frontend_upload_dir, exist_ok=True)
-    backend_media_dir = os.path.join(settings.MEDIA_ROOT, "products")
-    os.makedirs(backend_media_dir, exist_ok=True)
+    with transaction.atomic():
+        for file_obj, _ in validated:
+            with Image.open(file_obj) as photo:
+                photo.thumbnail((1800, 1800))
+                output = BytesIO()
+                ImageOps.exif_transpose(photo).save(output, "WEBP", quality=88)
+            photo_record = ProductPhoto.objects.create(content=output.getvalue())
+            saved_urls.append(request.build_absolute_uri(f"/api/product-photos/{photo_record.pk}/"))
 
-    for file_obj, ext in validated:
-        filename = uuid.uuid4().hex + ext
-        target_path = os.path.join(frontend_upload_dir, filename)
-
-        with open(target_path, "wb+") as dest:
-            for chunk in file_obj.chunks():
-                dest.write(chunk)
-
-        try:
-            shutil.copyfile(target_path, os.path.join(backend_media_dir, filename))
-        except Exception:
-            pass
-
-        saved_urls.append(f"/uploads/{filename}")
-
-    if not saved_urls:
-        return Response({"error": "No valid image files were processed. Supported: JPG, PNG, WebP."}, status=status.HTTP_400_BAD_REQUEST)
-
+    record(request.user, "Uploaded product photos", len(saved_urls))
     return Response({
         "success": True,
         "urls": saved_urls,
@@ -582,3 +517,12 @@ def homepage_content(request):
         "packs": list(PetiPack.objects.filter(active=True).values()),
         "guides": list(HapusGuideEntry.objects.values()),
     })
+
+def product_photo(request, pk):
+    from django.http import HttpResponse
+    from django.shortcuts import get_object_or_404
+
+    photo = get_object_or_404(ProductPhoto, pk=pk)
+    response = HttpResponse(bytes(photo.content), content_type="image/webp")
+    response["Cache-Control"] = "public, max-age=31536000, immutable"
+    return response

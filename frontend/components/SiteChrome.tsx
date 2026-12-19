@@ -38,7 +38,7 @@ export function SiteHeader() {
     };
   }, [mobileMenuOpen]);
 
-  if (pathname === "/admin-dashboard") return null;
+
 
   const toggleLanguage = () => {
     s.setLang(isMr ? "en" : "mr");
@@ -48,6 +48,7 @@ export function SiteHeader() {
     { href: "/", label: t.nav.home },
     { href: "/story", label: t.nav.story },
     { href: "/shop", label: t.nav.shop, highlight: true },
+    { href: "/kaju", label: isMr ? "काजू" : "Kaju" },
     { href: "/farming", label: t.nav.farming },
     { href: "/heritage", label: t.nav.heritage },
     { href: "/gallery", label: t.nav.gallery },
@@ -107,7 +108,7 @@ export function SiteHeader() {
         <div className="container nav">
           {/* Brand Logo */}
           <Link className="brand" href="/" style={{ textDecoration: "none" }}>
-            <img className="header-wordmark" src="/images/brand-intro/shiv-samarth.svg" alt="शिवसमर्थ देवगड हापूस" />
+            <img className="header-wordmark" src="/images/brand-intro/shiv-samarth.svg" alt={isMr ? "शिवसमर्थ देवगड हापूस" : "Shiv Samarth Devgad Hapus"} />
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -157,31 +158,7 @@ export function SiteHeader() {
             {/* Cart Icon & Count */}
             <CartDrawer />
 
-            {/* Admin Badge (Desktop) */}
-            <Link
-              className="iconbtn desktop-admin-badge"
-              href="/admin-dashboard"
-              title={isMr ? "व्यवस्थापक नियंत्रण कक्ष (Admin Panel)" : "Admin Panel (Restricted)"}
-              aria-label="Admin Portal"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 5,
-                background: "rgba(200, 154, 75, 0.12)",
-                border: "1.5px solid rgba(200, 154, 75, 0.45)",
-                color: "var(--gold)",
-                borderRadius: 99,
-                padding: "6px 11px",
-                fontWeight: 700,
-                fontSize: 12,
-                textDecoration: "none",
-                boxShadow: "0 2px 8px rgba(200, 154, 75, 0.15)",
-                transition: "all 0.2s ease",
-              }}
-            >
-              <ShieldCheck size={14} />
-              <span className="admin-text">{isMr ? "व्यवस्थापक" : "Admin"}</span>
-            </Link>
+
 
             {/* Mobile Hamburger Toggle */}
             <button
@@ -298,7 +275,7 @@ export function SiteHeader() {
             >
               {/* WhatsApp Quick Order Button */}
               <a
-                href={whatsappUrl("Namaskar, I would like to place an order for Shiv Samarth Devgad Hapus mangoes.")}
+                href={whatsappUrl("Namaskar, I would like to place an order for Shiv Samarth farm products.")}
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -320,28 +297,7 @@ export function SiteHeader() {
                 <span>{isMr ? "व्हॉट्सॲप थेट ऑर्डर" : "WhatsApp Direct Order"}</span>
               </a>
 
-              {/* Admin Portal Link */}
-              <Link
-                href="/admin-dashboard"
-                onClick={() => menu.current?.close()}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 6,
-                  padding: "9px 14px",
-                  borderRadius: 12,
-                  border: "1px solid rgba(200, 154, 75, 0.4)",
-                  background: "#fff",
-                  color: "var(--gold)",
-                  fontWeight: 700,
-                  fontSize: 12,
-                  textDecoration: "none",
-                }}
-              >
-                <Lock size={13} />
-                <span>{isMr ? "व्यवस्थापक कक्ष (Admin Login)" : "Admin Portal Login"}</span>
-              </Link>
+
 
               {/* Social Media Links in Drawer */}
               <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
@@ -403,7 +359,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const pathname = usePathname();
   const s = useStore();
-  if (pathname === "/admin-dashboard") return null;
+
   const currentLang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[currentLang];
   const isMr = currentLang === "mr";
@@ -442,24 +398,13 @@ export function SiteFooter() {
             <Link href="/">{t.nav.home}</Link>
             <Link href="/story">{t.nav.story}</Link>
             <Link href="/shop">{t.nav.shop}</Link>
+            <Link href="/kaju">{isMr ? "काजू" : "Kaju"}</Link>
             <Link href="/farming">{t.nav.farming}</Link>
             <Link href="/heritage">{t.nav.heritage}</Link>
             <Link href="/gallery">{t.nav.gallery}</Link>
             <Link href="/contact">{t.nav.contact}</Link>
             <Link href="/track-order">{isMr ? "ऑर्डर ट्रॅक करा (Track Order)" : "Track Order"}</Link>
-            <Link
-              href="/admin-dashboard"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                color: "var(--gold)",
-                fontWeight: 600,
-                marginTop: 4,
-              }}
-            >
-              <Lock size={12} /> {isMr ? "व्यवस्थापक प्रवेश" : "Admin Portal"}
-            </Link>
+
           </div>
         </div>
 
@@ -480,7 +425,7 @@ export function SiteFooter() {
             </p>
             <div style={{ marginTop: 12 }}>
               <a
-                href={whatsappUrl("Namaskar, I would like to enquire about Shiv Samarth Devgad Hapus mangoes.")}
+                href={whatsappUrl("Namaskar, I would like to enquire about Shiv Samarth farm products.")}
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -579,7 +524,7 @@ export function SiteFooter() {
 export function WhatsAppFloat() {
   const pathname = usePathname();
   const s = useStore();
-  if (pathname === "/admin-dashboard") return null;
+
   const isMr = s.lang === "mr";
 
   return (
@@ -588,8 +533,8 @@ export function WhatsAppFloat() {
       aria-label={isMr ? "व्हॉट्सॲपवर संपर्क" : "Contact us on WhatsApp"}
       href={whatsappUrl(
         isMr
-          ? "नमस्कार, मला शिवसमर्थ देवगड हापूस आंब्याविषयी अधिक माहिती हवी आहे."
-          : "Namaskar, I would like to enquire about Shiv Samarth Devgad Hapus mangoes."
+          ? "नमस्कार, मला शिवसमर्थच्या उत्पादनांविषयी अधिक माहिती हवी आहे."
+          : "Namaskar, I would like to enquire about Shiv Samarth farm products."
       )}
       target="_blank"
       rel="noreferrer"

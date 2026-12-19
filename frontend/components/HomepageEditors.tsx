@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_URL } from "@/lib/config";
+import { API_URL, dashboardFetch } from "@/lib/portal";
 import { useStore } from "./StoreProvider";
 
 type Field = [string,string,string,"text"|"number"|"checkbox"|"textarea"];
@@ -19,17 +19,14 @@ const schema: Record<string,Field[]> = {
   pins:[["pincode","Six-digit PIN code","सहा अंकी पिनकोड","text"],["available","Delivery available","डिलिव्हरी उपलब्ध","checkbox"]]
 };
 type Row = Record<string,string|number|boolean>;
-function headers(){
-  const token=localStorage.getItem("shivsamarth_admin_token") || sessionStorage.getItem("shivsamarth_admin_token");
-  return {"Content-Type":"application/json",Authorization:`Bearer ${token || ""}`};
-}
+function headers(){ return {"Content-Type":"application/json"}; }
 function Editor({kind,mr}:{kind:string;mr:boolean}){
   const [rows,setRows]=useState<Row[]>([]), [draft,edit]=useState<Row|null>(null);
   const [notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[ready,setReady]=useState(false);
   const endpoint=`${API_URL}/admin/${kind}/`;
   useEffect(()=>{
     const abort=new AbortController();
-    fetch(endpoint,{headers:headers(),signal:abort.signal,cache:"no-store"}).then(async r=>{
+    dashboardFetch(endpoint,{headers:headers(),signal:abort.signal,cache:"no-store"}).then(async r=>{
       if(!r.ok) throw Error(String(r.status));setRows(await r.json());setReady(true);
     }).catch(()=>{if(!abort.signal.aborted)setNotice(mr?"माहिती मिळाली नाही. पुन्हा लॉग इन करा.":"Could not load records. Check your admin login.")});
     return ()=>abort.abort();
@@ -39,7 +36,7 @@ function Editor({kind,mr}:{kind:string;mr:boolean}){
     if(remove && !confirm(mr?"ही नोंद काढायची का?":"Delete this record?")) return;
     setBusy(true);setNotice("");
     try {
-      const r=await fetch(endpoint+(draft.id ? draft.id+"/":""),{headers:headers(),method:remove?"DELETE":draft.id?"PUT":"POST",body:remove?undefined:JSON.stringify(draft)});
+      const r=await dashboardFetch(endpoint+(draft.id ? draft.id+"/":""),{headers:headers(),method:remove?"DELETE":draft.id?"PUT":"POST",body:remove?undefined:JSON.stringify(draft)});
       if(!r.ok){const errors=await r.json();throw Error(Object.entries(errors).map(([key,val])=>key+" · "+val).join(" "));}
       const record=remove?null:await r.json();
       setRows(old=>record ? (draft.id?old.map(x=>x.id===draft.id?record:x):[...old,record]):old.filter(x=>x.id!==draft.id));
@@ -57,9 +54,9 @@ function Editor({kind,mr}:{kind:string;mr:boolean}){
     </label>)}</fieldset><div className="editor-list"><button disabled={busy}>{mr?"जतन करा":"Save changes"}</button><button type="button" disabled={busy} onClick={()=>edit(null)}>{mr?"रद्द करा":"Cancel"}</button>{!!draft.id && <button type="button" disabled={busy} onClick={()=>void save(true)}>{mr?"काढा":"Delete"}</button>}</div></form>}
     <p role="status">{notice}</p></div>;
 }
-export default function HomepageEditors(){
-  const [kind,setKind]=useState("packs");const mr=useStore().lang==="mr";
+export default function HomepageEditors({allowPacks=true}={}){
+  const [kind,setKind]=useState(allowPacks?"packs":"guides");const mr=useStore().lang==="mr";
   return <section className="homepage-editors"><h2>{mr?"मुख्यपृष्ठ आणि डिलिव्हरी":"Homepage & delivery settings"}</h2>
-    <div className="editor-list">{[["packs","Peti packs","आंब्याच्या पेट्या"],["guides","Hapus guide","हापूस माहिती"],["pins","Delivery PIN codes","डिलिव्हरी पिनकोड"]].map(([key,en,mar])=><button key={key} aria-pressed={kind===key} onClick={()=>setKind(key)}>{mr?mar:en}</button>)}</div>
+    <div className="editor-list">{[["packs","Peti packs","आंब्याच्या पेट्या"],["guides","Hapus guide","हापूस माहिती"],["pins","Delivery PIN codes","डिलिव्हरी पिनकोड"]].filter(([key])=>allowPacks||key!=="packs").map(([key,en,mar])=><button key={key} aria-pressed={kind===key} onClick={()=>setKind(key)}>{mr?mar:en}</button>)}</div>
     {kind === "pins" ? <p>{mr ? "महाराष्ट्रातील सर्व वैध पिनकोडवर डिलिव्हरी उपलब्ध आहे. पिनकोड टपाल निर्देशिकेतून तपासले जातात." : "Delivery covers all listed Maharashtra PIN codes. Coverage is checked automatically against the postal directory."}</p> : <Editor key={kind} kind={kind} mr={mr}/>}</section>;
 }

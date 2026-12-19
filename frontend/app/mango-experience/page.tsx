@@ -1,4 +1,5 @@
 "use client";
+import { photoSources, seasonPhotos } from "@/components/SeasonMedia";
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -277,7 +278,7 @@ function DetailsSection() {
           maxWidth: 1180,
           margin: "0 auto",
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
           gap: 60,
           alignItems: "center",
         }}
@@ -363,54 +364,9 @@ function DetailsSection() {
             border: "1px solid rgba(255, 183, 77, 0.2)",
           }}
         >
-          <img
-            src="/images/mango/115.webp"
-            alt="Devgad Hapus 3D Render Frame"
-            style={{
-              width: "100%",
-              height: "auto",
-              display: "block",
-              aspectRatio: "16/9",
-              objectFit: "contain",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              bottom: 20,
-              left: 20,
-              right: 20,
-              padding: "16px 20px",
-              borderRadius: 18,
-              background: "rgba(12, 8, 4, 0.8)",
-              backdropFilter: "blur(14px)",
-              border: "1px solid rgba(255, 183, 77, 0.2)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <div>
-              <div style={{ color: "#FFB74D", fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>
-                3D Volumetric Sequence
-              </div>
-              <div style={{ color: "#fff", fontSize: 15, fontWeight: 700 }}>
-                230 High-Resolution Frames
-              </div>
-            </div>
-            <span
-              style={{
-                background: "linear-gradient(135deg, #FFB74D, #F57C00)",
-                color: "#1A0F07",
-                fontWeight: 800,
-                fontSize: 11,
-                padding: "6px 12px",
-                borderRadius: 999,
-              }}
-            >
-              360° SPIN
-            </span>
-          </div>
+          <img {...photoSources(seasonPhotos[5])} alt="Freshly sliced Devgad Alphonso"
+            sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async"
+            width={960} height={1280} style={{ display: "block", width: "100%", height: "auto" }} />
         </motion.div>
       </div>
     </section>

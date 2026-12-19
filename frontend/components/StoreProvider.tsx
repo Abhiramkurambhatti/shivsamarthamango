@@ -11,12 +11,13 @@ export type CartItem = {
   image_url: string;
   qty: number;
   unit: string;
+  fruitRange?: string;
   unitLabel?: string;
 };
 
 type Ctx = {
   cart: CartItem[];
-  add: (p: any, selectedUnit?: string, customPrice?: number, customUnitLabel?: string) => void;
+  add: (p: any, selectedUnit?: string, customPrice?: number, customUnitLabel?: string, quantity?: number) => void;
   change: (cartKeyOrId: string | number, n: number) => void;
   remove: (cartKeyOrId: string | number) => void;
   count: number;
@@ -69,7 +70,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     preferences.setItem("ssh-theme", theme);
   }, [hydrated, theme]);
 
-  const add = (p: any, selectedUnit?: string, customPrice?: number, customUnitLabel?: string) => {
+  const add = (p: any, selectedUnit?: string, customPrice?: number, customUnitLabel?: string, quantity = 1) => {
+    if (!Number.isSafeInteger(quantity) || quantity < 1) return;
     const unit = selectedUnit || (p.available_units && p.available_units[0]) || "box";
     const itemPrice = customPrice !== undefined && customPrice !== null
       ? Number(customPrice)
@@ -77,7 +79,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ? Number(p.unit_prices[unit])
       : Number(p.price);
 
-    const key = `${p.id}-${unit}`;
+    const key = `${p.id}-${unit}` + (p.fruitRange ? "-" + p.fruitRange : "");
 
     const defaultUnitLabel =
       unit === "dozen"
@@ -91,9 +93,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const label = customUnitLabel || defaultUnitLabel;
 
     setCart((old) => {
-      const found = old.find((x) => x.cartKey === key || (x.id === p.id && x.unit === unit));
+      const found = old.find((x) => x.cartKey === key);
       return found
-        ? old.map((x) => (x.cartKey === found.cartKey ? { ...x, qty: x.qty + 1 } : x))
+        ? old.map((x) => (x.cartKey === found.cartKey ? { ...x, qty: x.qty + quantity } : x))
         : [
             ...old,
             {
@@ -103,9 +105,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
               price: itemPrice,
               weight: Number(p.weight_kg || 5),
               image_url: p.image_url,
-              qty: 1,
+              qty: quantity,
               unit,
               unitLabel: label,
+              fruitRange: p.fruitRange,
             },
           ];
     });

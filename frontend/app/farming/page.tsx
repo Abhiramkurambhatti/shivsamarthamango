@@ -10,7 +10,10 @@ import { whatsappUrl } from "@/lib/config";
 import styles from "./journey.module.css";
 
 const stills = ["entry", "soil", "care", "tree"].map(name => `/media/farming/${name}.webp`);
-const photos = ["crate-straw", "founder-harvest", "gi-tag-mango", "official-box"].map(name => `/images/${name}.jpg`);
+const photos = [
+  "/images/crate-straw.jpg", "/images/gallery-edited/season-4-1280.webp",
+  "/images/gi-tag-mango.jpg", "/images/official-box.jpg",
+];
 const images = [...stills, ...photos];
 const anchors = ["orchard", "soil", "nutrition", "canopy", "ripening", "harvest", "origin", "dispatch"];
 const subjects = [
@@ -104,6 +107,10 @@ export default function FarmingPage() {
           <p className={styles.kicker}>{i===0 ? <><MapPin size={15}/> {text("Naringre · Devgad · Sindhudurg","नारिंग्रे · देवगड · सिंधुदुर्ग")}</> : <>{String(i+1).padStart(2,"0")} / 08 <span/> {subjects[i][mr?1:0]}</>}</p>
           {i===0 ? <h1>{title}</h1> : <h2>{title}</h2>}
           <p className={styles.body}>{descriptions[i]}</p>
+          {i === 2 && <ul className={styles.fertilizers}>
+            <li>{text("Lendikhat", "लेंडीखत")}</li>
+            <li>{text("Limbolikhat", "लिंबोळीखत")}</li>
+          </ul>}
           {i===0 && <a className={styles.enter} href="#soil"><ArrowDown size={18}/>{text("Explore the orchard","बागेचा प्रवास पाहा")}</a>}
           {i<4 && <small>{text("Orchard film · visual illustration","आमराईचे दृश्यचित्रण · प्रातिनिधिक")}</small>}
           {i===7 && <div className={styles.links}><Link href="/shop">{text("Shop mangoes","आंबे खरेदी करा")} <ArrowUpRight size={16}/></Link><Link href="/contact">{text("Contact us","संपर्क करा")}</Link><a target="_blank" rel="noreferrer" href={whatsappUrl(text("Hello, I’d like to ask about your orchard and Devgad mangoes.","नमस्कार! मला आपल्या बागेबद्दल व देवगड हापूसबद्दल माहिती हवी आहे."))}>WhatsApp</a></div>}

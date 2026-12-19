@@ -87,6 +87,7 @@ export default function Checkout() {
       notes: (form.notes ? form.notes + "\n" : "") + giftNotes,
       items: s.cart.map((i) => ({
         product_id: i.id,
+        fruit_range: i.fruitRange,
         name: i.name,
         unit: i.unit || "box",
         unit_label: i.unitLabel || (i.unit === "dozen" ? "१ डझन" : i.unit === "grams" ? "५०० ग्रॅम" : i.unit === "kg" ? "१ किलो" : `${i.weight}kg पेटी`),
@@ -130,12 +131,12 @@ export default function Checkout() {
       const itemLines = s.cart
         .map(
           (i, idx) =>
-            `${idx + 1}. 🥭 *${i.name}*\n   • एकक / प्रमाण: *${i.unitLabel || (i.unit === "dozen" ? "१ डझन (1 Dozen)" : i.unit === "grams" ? "५०० ग्रॅम (500g)" : i.unit === "kg" ? "१ किलो (1 Kg)" : `${i.weight}kg पेटी`)}*\n   • नग (Quantity): *${i.qty}*\n   • दर: ₹${i.price.toLocaleString("en-IN")}\n   • एकूण: *₹${(i.price * i.qty).toLocaleString("en-IN")}*`
+            `${idx + 1}. *${i.name}*\n   • एकक / प्रमाण: *${i.unitLabel || (i.unit === "dozen" ? "१ डझन (1 Dozen)" : i.unit === "grams" ? "५०० ग्रॅम (500g)" : i.unit === "kg" ? "१ किलो (1 Kg)" : `${i.weight}kg पेटी`)}*\n   • नग (Quantity): *${i.qty}*\n   • दर: ₹${i.price.toLocaleString("en-IN")}\n   • एकूण: *₹${(i.price * i.qty).toLocaleString("en-IN")}*`
         )
         .join("\n\n");
 
       const waMessage = encodeURIComponent(!isMr ? [
-        `New mango order #${orderData.order_number}`,
+        `New order #${orderData.order_number}`,
         `Customer: ${form.customer_name} · ${form.phone}`,
         form.email, `Deliver to: ${form.address}, ${form.city} ${form.pincode}`,
         ...s.cart.map(i=>`${i.name} · ${i.unitLabel || i.unit} × ${i.qty} — ₹${(i.price*i.qty).toLocaleString("en-IN")}`),
@@ -636,7 +637,7 @@ export default function Checkout() {
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 600, color: "var(--text)" }}>🥭 {i.name}</div>
+                  <div style={{ fontWeight: 600, color: "var(--text)" }}>{i.name}</div>
                   <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
                     <span
                       style={{

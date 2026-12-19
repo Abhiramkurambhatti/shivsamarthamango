@@ -1715,8 +1715,7 @@ html[data-brand-intro="playing"] { overflow: hidden; }
   .header .brandmark { display:none; }
   .header .navtools { gap:2px; }
 }
-.header-wordmark { display:block; height:60px; width:91px; object-fit:contain; filter:drop-shadow(0 1px 1px #21382bd9); }
-@media(max-width:540px){.header-wordmark{height:53px;width:80px}}
+.header-wordmark { display:block; width:clamp(80px, 22vw, 104px); height:auto; object-fit:contain; }
 
 .dignitary-img.group-portrait img { object-position: 50% 42%; }
 @media(max-width:600px){
@@ -1799,3 +1798,57 @@ html:not([data-theme=dark]) .header-wordmark { filter:drop-shadow(0 0 1px #18392
   .topline { padding-block:5px; }
 }
 .desk-units button small { display:block; margin-top:2px; font-size:.92rem; font-weight:600; }
+
+.founder-name { font:700 clamp(15px,1.35vw,19px)/1.4 Georgia,serif; color:var(--green); margin-bottom:6px; }
+@media(max-width:375px){
+  .header .navtools button,.header .navtools a { padding-inline:5px!important; min-width:30px; }
+}
+
+.fruit-grade {
+  margin: 16px 0;
+  padding: 16px 18px;
+  border: 1px solid #ccb17a;
+  border-radius: 16px;
+  background: var(--soft);
+}
+.fruit-grade strong {font-size: 14px; color: var(--muted)}
+.fruit-grade > div {display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+.fruit-grade b {font: 600 clamp(25px,3vw,32px)/1.3 Georgia,serif; color:var(--green)}
+.fruit-grade button {padding:11px 16px;border-radius:12px;border:1px solid #ccb17a;background:transparent;color:inherit;font-weight:700}
+.fruit-grade button[aria-pressed=true] {background:#214638;color:#fff9eb}
+.grade-editor {padding:18px;background:#faf7f0;color:#214638;border:1px solid #dfd2b9;border-radius:14px}
+.grade-editor p {font-size:13px;line-height:1.5;margin:8px 0}
+.grade-editor > div {display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:14px 0}
+.grade-editor label {font-size:13px;font-weight:600}
+.grade-editor input[type=number] {display:block;width:90px;padding:9px;border-radius:8px;border:1px solid #d3cbbd;background:white;color:#172b20}
+.grade-editor button {background:#214638;color:white;border:0;border-radius:8px;padding:9px 12px}
+.fruit-grade > p {font-size:13px;margin:4px 0 12px}
+.fruit-grade > .grade-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr))}
+.fruit-grade .grade-grid button {padding:12px 4px;display:grid;gap:4px;font-size:15px;line-height:1.3}
+.grade-grid button small {font-size:13px;color:inherit;font-weight:500}
+.grade-grid button {cursor:pointer}
+.grade-grid button:hover {border-color:var(--green)}
+.grade-editor > div {padding-bottom:10px;border-bottom:1px solid #dfd2b9}
+
+.portal-owner .admin-layout-container > *,
+.portal-owner .admin-charts-grid > *,
+.portal-owner .admin-kpis > * { min-width: 0; }
+@media (max-width: 1100px) {
+  .portal-owner .admin-charts-grid { grid-template-columns: minmax(0,1fr) !important; }
+}
+@media (max-width: 900px) {
+  .portal-owner .admin-layout-container { grid-template-columns: minmax(0,1fr) !important; padding-inline: 12px !important; }
+  .portal-owner .admin-sidebar { flex-direction: row !important; overflow-x: auto; }
+  .portal-owner .admin-sidebar > div { display: none; }
+  .portal-owner .admin-sidebar > button { flex: none; white-space: nowrap; }
+  .portal-owner > header { position: static !important; padding: 12px !important; }
+}
+@media (max-width: 600px) {
+  .portal-owner .admin-kpis { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 8px !important; }
+  .portal-owner .admin-kpis > * { padding: 12px !important; overflow-wrap: anywhere; }
+}
+
+.season-film { margin: clamp(24px, 4vw, 48px) auto; width: 100%; }
+.season-film video { display: block; width: 100%; height: auto; border-radius: 18px; background: #132719; }
+.season-film figcaption { text-align: center; margin-top: 10px; color: var(--green); font-weight: 600; }
+.gallery-card img.season-photo { object-fit: cover; height: auto; aspect-ratio: 1; }

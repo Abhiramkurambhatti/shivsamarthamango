@@ -3,6 +3,7 @@ import { StoreProvider } from "@/components/StoreProvider";
 import { StoreChromeWrapper } from "@/components/StoreChromeWrapper";
 
 export const metadata = {
+  icons: { icon: "/images/brand-intro/shiv-samarth.svg" },
   title: "Shiv Samarth Hapus | Authentic Devgad Hapus",
   description: "Discover mangoes, farm stories and Konkan heritage with Shiv Samarth Hapus."
 };

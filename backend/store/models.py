@@ -1,8 +1,9 @@
+import uuid
 from django.db import models
 from django.utils.text import slugify
 
 class Product(models.Model):
-    CATEGORY_CHOICES = [("hapus", "Hapus"), ("other", "Other mango"), ("gift", "Gift box")]
+    CATEGORY_CHOICES = [("hapus", "Hapus"), ("other", "Other mango"), ("gift", "Gift box"), ("kaju", "Kaju")]
     name = models.CharField(max_length=180)
     name_mr = models.CharField(max_length=180, blank=True)
     slug = models.SlugField(unique=True, blank=True)
@@ -16,6 +17,7 @@ class Product(models.Model):
     image_url = models.CharField(max_length=500, blank=True)
     images = models.JSONField(default=list, blank=True, help_text='List of photo URLs for gallery slider')
     available_units = models.JSONField(default=list, blank=True, help_text='List of allowed units, e.g. ["box","dozen","kg","500g","grams"]')
+    mango_ranges = models.JSONField(null=True, blank=True)
     unit_prices = models.JSONField(default=dict, blank=True, help_text='Per-unit pricing, e.g. {"dozen": 2400, "grams": 600}')
     is_featured = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -28,6 +30,8 @@ class Product(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
+            if self.category == "kaju":
+                self.slug = f"kaju-{self.slug[:33]}-{int(self.weight_kg * 1000)}g"
         if not self.images and self.image_url:
             self.images = [self.image_url]
         elif self.images and not self.image_url:
@@ -146,3 +150,25 @@ class DeliveryPin(models.Model):
 
     def __str__(self):
         return self.pincode
+
+
+class ProductPhoto(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    content = models.BinaryField()
+
+
+class PortalMember(models.Model):
+    user = models.OneToOneField("auth.User", on_delete=models.CASCADE, related_name="membership")
+    role = models.CharField(max_length=8, choices=[("MANAGER", "Manager"), ("STAFF", "Staff")])
+    products = models.ManyToManyField(Product, blank=True)
+    orders = models.ManyToManyField(Order, blank=True)
+    pricing = models.BooleanField(default=False)
+    content = models.BooleanField(default=False)
+    revision = models.PositiveIntegerField(default=1)
+
+
+class PortalEvent(models.Model):
+    actor = models.ForeignKey("auth.User", on_delete=models.SET_NULL, null=True)
+    action = models.CharField(max_length=180)
+    target = models.CharField(max_length=100)
+    created = models.DateTimeField(auto_now_add=True)

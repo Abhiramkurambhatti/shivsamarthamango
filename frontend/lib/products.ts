@@ -12,30 +12,20 @@ export type Product = {
   stock_quantity: number;
   image_url: string;
   images?: string[];
+  mango_ranges?: {low:number; high:number; active:boolean; price:number|null}[] | null;
   available_units?: string[];
   unit_prices?: Record<string, number>;
   is_featured: boolean;
   is_active?: boolean;
 };
 
-const varieties = [
-  { id: 5, slug: "payri", name: "Payri", mr: "पायरी", price: 1500, grams: "250–300", photo: "crate-straw" },
-  { id: 1, slug: "devgad-hapus-alphonso", name: "Alphonso", mr: "हापूस", price: 2200, grams: "250–300", photo: "devgad-hapus" },
-  { id: 6, slug: "ratna", name: "Ratna", mr: "रत्ना", price: 1200, grams: "300–350", photo: "crate-straw" },
-  { id: 3, slug: "kesar-mango", name: "Kesar", mr: "केसर", price: 1200, grams: "250–300", photo: "kesar-mango" },
-];
-
-const fallback: Product[] = varieties.map(v => ({
-  id: v.id, slug: v.slug, name: v.name, name_mr: v.mr,
-  description: `${v.grams} g per mango.`, description_mr: `प्रति आंबा ${v.grams} ग्रॅम.`,
-  category: v.name === "Alphonso" ? "hapus" : "other",
-  weight_kg: v.name === "Ratna" ? 3.9 : 3.3, price: v.price,
-  available_units: ["dozen", "box", "kg", "grams"], unit_prices: { dozen: v.price },
-  stock_quantity: 0, image_url: `/images/${v.photo}.jpg`,
-  is_active: true, is_featured: true,
-}));
 export async function getProducts(): Promise<Product[]> {
- try { const r=await fetch(`${API_URL}/products/`,{cache:"no-store"}); if(!r.ok) return fallback; const d=await r.json(); return d.results || d; } catch { return fallback; }
+ try { const r=await fetch(`${API_URL}/products/`,{cache:"no-store"}); if(!r.ok) return []; const d=await r.json(); const products: Product[] = d.results || d;
+ return products.filter(p => p.category === "kaju" || p.category === "gift" ||
+   (p.mango_ranges?.some(r => r.active && r.price) && p.available_units?.includes("dozen") && Number(p.unit_prices?.dozen) > 0))
+   .map(p => p.mango_ranges ? {...p, description:p.description?.replace(/\d+\s*[–-]\s*\d+ g per mango\.?/i, ""), description_mr:p.description_mr?.replace(/प्रति आंबा \d+[–-]\d+ ग्रॅम\.?/, "")} : p)
+   .map(product => /^ratnagiri (hapus|alphonso|mango)$/i.test(product.name.trim())
+   ? { ...product, name: /hapus|alphonso/i.test(product.name) ? "Alphonso" : "Mango", name_mr: /hapus|alphonso/i.test(product.name) ? "हापूस" : "आंबा" }
+   : product); } catch { return []; }
 }
 import { API_URL } from "./config";
-export { fallback };

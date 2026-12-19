@@ -30,10 +30,11 @@ interface OrderDetail {
 }
 
 const STEPS = [
-  { key: "confirmed", labelMr: "ऑर्डर स्वीकारली", labelEn: "Order Confirmed", descMr: "ऑर्डर प्रणालीमध्ये नोंदवली आहे", descEn: "Order placed & verified" },
-  { key: "processing", labelMr: "आडीत नैसर्गिक पिकवण व ग्रेडिंग", labelEn: "Straw Ripening & Grading", descMr: "योग्य पक्वतेतील उत्तम फळे निवडली", descEn: "Sorted & ripened in organic rice straw" },
-  { key: "shipped", labelMr: "इको-पॅकिंग व कुरिअर रवाना", labelEn: "Dispatched in Transit", descMr: "कोकण एक्सप्रेस कार्गोद्वारे रवाना", descEn: "Dispatched via Express Farm Cargo" },
-  { key: "completed", labelMr: "घरी पोहोचली", labelEn: "Delivered to Doorstep", descMr: "अस्सल देवगड गोडव्याचा आनंद घ्या!", descEn: "Delivered fresh to your doorstep" },
+  { key: "new", labelMr: "ऑर्डर नोंदवली", labelEn: "Order Placed" },
+  { key: "confirmed", labelMr: "ऑर्डर स्वीकारली", labelEn: "Order Confirmed" },
+  { key: "processing", labelMr: "प्रक्रिया सुरू", labelEn: "Processing" },
+  { key: "shipped", labelMr: "रवाना", labelEn: "Dispatched" },
+  { key: "completed", labelMr: "पोहोचली", labelEn: "Delivered" },
 ];
 
 export default function TrackOrderPage() {
@@ -41,7 +42,6 @@ export default function TrackOrderPage() {
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [order, setOrder] = useState<OrderDetail | null>(null);
-  const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const s = useStore();
@@ -49,21 +49,32 @@ export default function TrackOrderPage() {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = query.trim();
-    if (!clean) return;
+    const clean = query.trim().replace(/^#\s*/, "").toUpperCase();
+    const mobile = phone.replace(/[ ()-]/g, "").replace(/^\+91/, "");
+    setOrder(null);
+    if (!/^SSH-(?:[A-F0-9]{8}|[A-F0-9]{20})$/.test(clean)) {
+      setError(isMr ? "संपूर्ण SSH- क्रमांक टाका." : "Enter the full order ID starting with SSH- from your receipt.");
+      return;
+    }
+    if ((clean.length === 12 || phone.trim()) && !/^[6-9]\d{9}$/.test(mobile)) {
+      setError(isMr ? "१० अंकी मोबाईल नंबर टाका." : "Enter the 10-digit checkout mobile number for this order.");
+      return;
+    }
 
     setLoading(true);
     setOrder(null);
     setError(null);
-    setSearched(true);
+
 
     try {
       const res = await fetch(API_URL + "/orders/track/", {
         method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({number:clean, phone:phone.trim()}),
+        body: JSON.stringify({number:clean, phone:mobile}),
       });
       if (res.ok) setOrder(await res.json());
-      else setError(isMr ? "ऑर्डर क्रमांक व मोबाईल नंबर तपासा." : "Check your order number and mobile number.");
+      else if (res.status === 404) setError(isMr ? "ऑर्डर सापडली नाही. तपशील तपासा." : "No matching order found. Check the ID and mobile number.");
+      else if (res.status === 429) setError(isMr ? "थोड्या वेळाने पुन्हा प्रयत्न करा." : "Too many requests. Try again shortly.");
+      else setError(isMr ? "सध्या ट्रॅकिंग उपलब्ध नाही." : "Tracking is temporarily unavailable. Please try again.");
     } catch (err) {
       setError(isMr ? "सर्व्हरशी संपर्क होऊ शकला नाही." : "Connection error. Please try again.");
     } finally {
@@ -71,26 +82,8 @@ export default function TrackOrderPage() {
     }
   };
 
-  const getStepIndex = (status: string) => {
-    switch (status) {
-      case "new":
-        return -1;
-      case "confirmed":
-        return 0;
-      case "processing":
-        return 1;
-      case "shipped":
-        return 2;
-      case "completed":
-        return 3;
-      case "cancelled":
-        return -1;
-      default:
-        return 0;
-    }
-  };
-
-  const currentStep = order ? getStepIndex(order.status) : 0;
+  const currentStep = STEPS.findIndex(step => step.key === order?.status);
+  const current = STEPS[currentStep];
 
   return (
     <main className="container" style={{ paddingBottom: 80, maxWidth: 960 }}>
@@ -100,26 +93,26 @@ export default function TrackOrderPage() {
           {isMr ? "थेट बागेतील प्रवास" : "Live Farm to Doorstep Tracking"}
         </div>
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(30px, 4vw, 42px)", color: "var(--green)", margin: "8px 0 12px" }}>
-          {isMr ? "आपली आंबा पेटी ट्रॅक करा" : "Track Your Mango Peti"}
+          {isMr ? "आपली ऑर्डर ट्रॅक करा" : "Track Your Order"}
         </h1>
         <p style={{ color: "var(--muted)", fontSize: 16, maxWidth: 640, margin: "0 auto" }}>
           {isMr
-            ? "आपला ऑर्डर नंबर आणि नोंदणीकृत मोबाईल नंबर टाका आणि पेटीचा सद्य प्रवास तपासा."
-            : "Enter your order number and the mobile number used at checkout to check real-time ripening and dispatch status."}
+            ? "ऑर्डर क्रमांक टाका. जुन्या ऑर्डरसाठी आणि अधिक तपशिलांसाठी मोबाईल नंबर द्या."
+            : "Enter your order ID for status. Add your checkout mobile number for courier and purchase details or for older IDs."}
         </p>
       </div>
 
       {/* Search Bar */}
       <form
-        onSubmit={handleSearch}
+        onSubmit={handleSearch} onChange={() => { setOrder(null); setError(null); }}
         className="tracking-form"
       >
         <label>{isMr ? "ऑर्डर क्रमांक" : "Order number"}
-          <input type="text" required value={query} onChange={e=>setQuery(e.target.value)}
+          <input type="text" required disabled={loading} value={query} onChange={e=>setQuery(e.target.value)}
             placeholder={isMr ? "पावतीवरील क्रमांक" : "Number from your receipt"} />
         </label>
         <label>{isMr ? "ऑर्डरसाठी दिलेला मोबाईल नंबर" : "Order mobile number"}
-          <input type="tel" autoComplete="tel" required value={phone} onChange={e=>setPhone(e.target.value)}
+          <input type="tel" autoComplete="tel" disabled={loading} value={phone} onChange={e=>setPhone(e.target.value)}
             placeholder={isMr ? "मोबाईल नंबर" : "Mobile number"} />
         </label>
         <button
@@ -143,7 +136,7 @@ export default function TrackOrderPage() {
 
       {/* Error Message */}
       {error && (
-        <div
+        <div role="alert"
           style={{
             maxWidth: 620, flexWrap: "wrap",
             margin: "0 auto 30px",
@@ -187,10 +180,11 @@ export default function TrackOrderPage() {
               <span style={{ fontSize: 12, fontWeight: 700, color: "var(--gold)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
                 {isMr ? "अधिकृत ऑर्डर" : "Official Order"}
               </span>
-              <h2 style={{ margin: "4px 0", fontSize: 24, color: "var(--green)" }}>{order.order_number}</h2>
-              <span style={{ fontSize: 13, color: "var(--muted)" }}>
+              <h2 style={{ margin: "4px 0", fontSize: 24, overflowWrap:"anywhere", color: "var(--green)" }}>{order.order_number}</h2>
+              {order.customer_name && <span style={{ fontSize: 13, color: "var(--muted)" }}>
                 {isMr ? "ग्राहक:" : "Customer:"} <strong>{order.customer_name}</strong> · {order.city}
-              </span>
+              </span>}
+
             </div>
 
             <div style={{ textAlign: "right" }}>
@@ -206,11 +200,12 @@ export default function TrackOrderPage() {
                   textTransform: "capitalize",
                 }}
               >
-                ● {isMr ? ({new:"नवीन",confirmed:"निश्चित",processing:"पॅकिंग सुरू",shipped:"रवाना",completed:"पूर्ण",cancelled:"रद्द"} as Record<string,string>)[order.status] || order.status : order.status}
+                ● {current ? (isMr ? current.labelMr : current.labelEn) : (isMr ? "रद्द" : "Cancelled")}
               </div>
-              <div style={{ fontSize: 18, fontWeight: 800, color: "var(--green)", marginTop: 6 }}>
+              {order.subtotal != null && <div style={{ fontSize: 18, fontWeight: 800, color: "var(--green)", marginTop: 6 }}>
                 ₹{Number(order.subtotal).toLocaleString("en-IN")}
-              </div>
+              </div>}
+
             </div>
           </div>
 
@@ -224,7 +219,7 @@ export default function TrackOrderPage() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(4, 1fr)",
+                  gridTemplateColumns: "repeat(auto-fit,minmax(104px,1fr))",
                   position: "relative",
                   gap: 12,
                 }}
@@ -256,9 +251,6 @@ export default function TrackOrderPage() {
                       <h4 style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700, color: isDone ? "var(--green)" : "var(--muted)" }}>
                         {isMr ? step.labelMr : step.labelEn}
                       </h4>
-                      <p style={{ margin: 0, fontSize: 11, color: "var(--muted)", lineHeight: 1.4 }}>
-                        {isMr ? step.descMr : step.descEn}
-                      </p>
                     </div>
                   );
                 })}
@@ -296,9 +288,9 @@ export default function TrackOrderPage() {
           )}
 
           {/* Items Summary */}
-          <div style={{ borderTop: "1px solid var(--line)", paddingTop: 20 }}>
+          {order.items && <div style={{ borderTop: "1px solid var(--line)", paddingTop: 20 }}>
             <h4 style={{ fontSize: 15, fontWeight: 700, color: "var(--green)", marginBottom: 12 }}>
-              {isMr ? "पेटी तपशील (Ordered Mangoes):" : "Order Summary:"}
+              {isMr ? "ऑर्डर तपशील:" : "Order Summary:"}
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {order.items &&
@@ -315,7 +307,7 @@ export default function TrackOrderPage() {
                     }}
                   >
                     <span>
-                      🥭 {item.title || item.name} × <strong>{item.qty || item.quantity || 1}</strong>
+                      {item.title || item.name} × <strong>{item.qty || item.quantity || 1}</strong>
                     </span>
                     <span style={{ fontWeight: 700, color: "var(--green)" }}>
                       ₹{(Number(item.price || 0) * Number(item.qty || item.quantity || 1)).toLocaleString("en-IN")}
@@ -323,8 +315,7 @@ export default function TrackOrderPage() {
                   </div>
                 ))}
             </div>
-          </div>
-
+          </div>}
           {/* Need Help WhatsApp CTA */}
           <div style={{ marginTop: 28, textAlign: "center" }}>
             <a

@@ -1,4 +1,5 @@
 "use client";
+import { useMangoWeight } from "@/components/MangoWeight";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -20,81 +21,30 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
   const s = useStore();
   const mr = s.lang === "mr";
 
-  // Determine available units (fallback to standard units if none configured)
-  const availableUnits: string[] =
-    Array.isArray(p.available_units) && p.available_units.length > 0
-      ? p.available_units
-      : ["box", "dozen", "grams", "kg"];
-
-  // Default active unit
-  const [selectedUnit, setSelectedUnit] = useState<string>(availableUnits[0] || "box");
-
-  // Per-unit price calculations
-  const basePrice = Number(p.price) || 2400;
-  const weightKg = Number(p.weight_kg) || 5;
-
-  const getUnitPrice = (unit: string): number => {
-    if (p.unit_prices && typeof p.unit_prices[unit] === "number" && p.unit_prices[unit] > 0) {
-      return p.unit_prices[unit];
-    }
-    // Dynamic default calculations if custom unit_prices not set
-    switch (unit) {
-      case "dozen":
-        // 1 dozen (approx 12 mangoes, ~3-3.5kg)
-        return Math.round(basePrice * 0.6);
-      case "grams":
-      case "500g":
-        // 500 grams trial / sampling box
-        return Math.round((basePrice / weightKg) * 0.5);
-      case "kg":
-      case "1kg":
-        // 1 kilogram
-        return Math.round(basePrice / weightKg);
-      case "box":
-      default:
-        return basePrice;
-    }
-  };
-
-  const getUnitLabel = (unit: string): string => {
-    switch (unit) {
-      case "dozen":
-        return mr ? "१ डझन (12 नग)" : "1 Dozen (12 pcs)";
-      case "grams":
-      case "500g":
-        return mr ? "५०० ग्रॅम (Grams)" : "500 Grams";
-      case "kg":
-      case "1kg":
-        return mr ? "१ किलो (Kg)" : "1 Kilogram";
-      case "box":
-      default:
-        return mr ? `${weightKg} किलो पेटी (Box)` : `${weightKg}kg Peti (Box)`;
-    }
-  };
-
-  const currentPrice = getUnitPrice(selectedUnit);
-  const currentUnitLabel = getUnitLabel(selectedUnit);
+  const {selector, inquiry, askLabel, unit, currentPrice, currentUnitLabel, orderLabel, fruitRange} = useMangoWeight(p, mr);
 
   const [addedNotice, setAddedNotice] = useState(false);
 
+  const priceText = inquiry ? (mr ? "दर विचारा" : "Ask for price") : "₹" + currentPrice.toLocaleString("en-IN");
   const handleAddToCart = () => {
-    s.add(p, selectedUnit, currentPrice, currentUnitLabel);
+    if (inquiry || p.stock_quantity <= 0) return;
+    s.add({...p, fruitRange}, unit, currentPrice, orderLabel);
     setAddedNotice(true);
     setTimeout(() => setAddedNotice(false), 2000);
   };
 
-  const waText = encodeURIComponent(
+  const waText = encodeURIComponent(inquiry || (
     mr
-      ? `नमस्कार! मला शिवसमर्थ देवगड हापूस बागेतून "${p.name_mr || p.name}" - ${currentUnitLabel} (दर: ₹${currentPrice.toLocaleString("en-IN")}) थेट व्हॉट्सॲपवर १-क्लिक ऑर्डर करायचे आहे. कृपया बँक तपशील / UPI QR पाठवा.`
-      : `Hello! I would like to place a 1-click WhatsApp order for "${p.name}" - ${currentUnitLabel} (Rate: ₹${currentPrice.toLocaleString("en-IN")}). Please share UPI/Bank payment details.`
-  );
+      ? `नमस्कार! मला शिवसमर्थ देवगड हापूस बागेतून "${p.name_mr || p.name}" - ${orderLabel} (दर: ₹${currentPrice.toLocaleString("en-IN")}) थेट व्हॉट्सॲपवर १-क्लिक ऑर्डर करायचे आहे. कृपया बँक तपशील / UPI QR पाठवा.`
+      : `Hello! I would like to place a 1-click WhatsApp order for "${p.name}" - ${orderLabel} (Rate: ₹${currentPrice.toLocaleString("en-IN")}). Please share UPI/Bank payment details.`
+  ));
 
   if (orderDesk) {
     const name = mr ? p.name_mr || p.name : p.name;
     const available = p.stock_quantity > 0;
-    const message = available ? waText : encodeURIComponent(mr
-      ? `नमस्कार! ${name} — ${currentUnitLabel} (₹${currentPrice}) उपलब्ध आहे का?`
-      : `Hello, is ${name} available in ${currentUnitLabel} at ₹${currentPrice}?`);
+    const message = inquiry || available ? waText : encodeURIComponent(mr
+      ? `नमस्कार! ${name} — ${orderLabel} (₹${currentPrice}) उपलब्ध आहे का?`
+      : `Hello, is ${name} available in ${orderLabel} at ₹${currentPrice}?`);
     return <article className="order-desk" id="pack-selection" tabIndex={-1}>
       <div className="desk-photo"><VarietyVisual p={p} mr={mr}/></div>
       <div className="desk-form">
@@ -103,14 +53,12 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
           <p>{mr ? p.description_mr || p.description : p.description} {profiles[p.slug]?.[mr ? "mr" : "en"]}</p>
           <Link href={`/product/${p.slug}`}>{mr ? "सविस्तर माहिती" : "Full product details"}</Link>
         </details>
-        <fieldset><legend id="pack-options-title" tabIndex={-1}>{mr ? "२. प्रमाण निवडा" : "2. Choose a pack"}</legend>
-          <div className="desk-units">{availableUnits.map(u => <button key={u} type="button" aria-pressed={u === selectedUnit} onClick={() => setSelectedUnit(u)}>{u === selectedUnit && <Check size={16} aria-hidden="true"/>}<span>{getUnitLabel(u)}<small>₹{getUnitPrice(u).toLocaleString("en-IN")}</small></span></button>)}</div>
-        </fieldset>
-        <div className="desk-total" aria-live="polite"><span><small>{mr ? "तुमची निवड" : "Your selection"}</small>{name} · {currentUnitLabel}</span><strong>₹{currentPrice.toLocaleString("en-IN")}</strong></div>
-        <h3>{mr ? "३. तुमची निवड तपासा" : "3. Confirm your choice"}</h3>
+        {selector}
+        <div className="desk-total" aria-live="polite"><span><small>{mr ? "तुमची निवड" : "Your selection"}</small>{name} · {currentUnitLabel}{fruitRange && <small>{fruitRange} {mr ? "ग्रॅम प्रति आंबा" : "g each"}</small>}</span><strong style={inquiry ? {fontSize:16} : undefined}>{priceText}</strong></div>
+        <h3>{mr ? "२. तुमची निवड तपासा" : "2. Confirm your choice"}</h3>
         <p>{mr ? "खालील बटण दाबा. व्हॉट्सॲप उघडल्यावर तयार संदेश पाठवा. उपलब्धता आणि डिलिव्हरी आम्ही कळवू." : "Your selection is ready to send. Open WhatsApp below, then tap Send. The farm will reply with delivery details."}</p>
-        <a className="desk-order" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`} target="_blank" rel="noreferrer"><MessageCircle size={21}/>{available ? (mr ? "व्हॉट्सॲपवर ऑर्डर करा" : "Order on WhatsApp") : (mr ? "व्हॉट्सॲपवर उपलब्धता विचारा" : "Ask about availability on WhatsApp")}</a>
-        <div className="desk-cart"><button disabled={p.stock_quantity <= 0} onClick={handleAddToCart}>{addedNotice ? (mr ? "कार्टमध्ये जोडले ✓" : "Added to cart ✓") : (mr ? "कार्टमध्ये जोडा" : "Add to cart")}</button><Link href="/cart">{mr ? "कार्ट पहा" : "View cart"}</Link></div>
+        <a className="desk-order" href={`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`} target="_blank" rel="noreferrer"><MessageCircle size={21}/>{inquiry ? askLabel : available ? (mr ? "व्हॉट्सॲपवर ऑर्डर करा" : "Order on WhatsApp") : (mr ? "व्हॉट्सॲपवर उपलब्धता विचारा" : "Ask about availability on WhatsApp")}</a>
+        <div className="desk-cart"><button disabled={!!inquiry || p.stock_quantity <= 0} onClick={handleAddToCart}>{addedNotice ? (mr ? "कार्टमध्ये जोडले ✓" : "Added to cart ✓") : (mr ? "कार्टमध्ये जोडा" : "Add to cart")}</button><Link href="/cart">{mr ? "कार्ट पहा" : "View cart"}</Link></div>
       </div>
     </article>;
   }
@@ -260,75 +208,7 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
           </div>
         </div>
 
-        {/* UNIT SELECTION OPTIONS (Grams & Dozen & Box & Kg) */}
-        <div style={{ marginTop: 2 }}>
-          <div
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "var(--muted)",
-              textTransform: "uppercase",
-              letterSpacing: "0.06em",
-              marginBottom: 6,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span>{mr ? "प्रमाण / एकक निवडा (Select Unit):" : "Select Unit / Size:"}</span>
-            <span style={{ color: "var(--green)", fontWeight: 800 }}>{currentUnitLabel}</span>
-          </div>
-
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${availableUnits.length}, 1fr)`,
-              gap: 5,
-              background: "#faf6ed",
-              padding: 3,
-              borderRadius: 10,
-              border: "1px solid #ebdcc5",
-            }}
-          >
-            {availableUnits.map((u) => {
-              const isActive = selectedUnit === u;
-              const label =
-                u === "dozen"
-                  ? (mr ? "डझन" : "Dozen")
-                  : u === "grams" || u === "500g"
-                  ? (mr ? "५००g" : "500g")
-                  : u === "kg" || u === "1kg"
-                  ? (mr ? "१ किलो" : "1 Kg")
-                  : (mr ? "पेटी" : "Box");
-
-              return (
-                <button
-                  key={u}
-                  type="button"
-                  onClick={() => setSelectedUnit(u)}
-                  style={{
-                    padding: "6px 2px",
-                    borderRadius: 8,
-                    border: "none",
-                    background: isActive ? "var(--green)" : "transparent",
-                    color: isActive ? "#ffffff" : "#4b5548",
-                    fontSize: "clamp(10px, 2.6vw, 11px)",
-                    fontWeight: isActive ? 700 : 600,
-                    cursor: "pointer",
-                    textAlign: "center",
-                    transition: "all 0.15s ease",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                  }}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+        {selector}
         {/* Price Display */}
         <div className="catalog-price"
           style={{
@@ -348,17 +228,13 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
                   color: "var(--green)",
                 }}
               >
-                ₹{currentPrice.toLocaleString("en-IN")}
+                {priceText}
               </span>
               <span style={{ fontSize: 12, color: "var(--muted)", fontWeight: 500 }}>
                 / {currentUnitLabel}
               </span>
             </div>
-            {p.compare_at_price && selectedUnit === "box" && (
-              <div style={{ fontSize: 11, color: "#9ca3af", textDecoration: "line-through" }}>
-                ₹{Number(p.compare_at_price).toLocaleString("en-IN")}
-              </div>
-            )}
+
           </div>
 
           <span
@@ -392,13 +268,13 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
               gap: 8,
               borderRadius: 10,
             }}
-            disabled={p.stock_quantity <= 0} onClick={handleAddToCart}
+            disabled={!!inquiry || p.stock_quantity <= 0} onClick={handleAddToCart}
           >
             {addedNotice ? <Check size={16} /> : <ShoppingCart size={15} />}
             <span>
               {addedNotice
                 ? (mr ? "कार्टमध्ये जोडले! ✓" : "Added to Cart! ✓")
-                : (mr ? `कार्टमध्ये जोडा (${currentUnitLabel})` : `Add to Cart (${currentUnitLabel})`)}
+                : (mr ? `कार्टमध्ये जोडा` : `Add to Cart`)}
             </span>
           </button>
 
@@ -425,7 +301,7 @@ export default function ProductCard({ p, packingTable = false, orderDesk = false
             }}
           >
             <span>💬</span>
-            <span>{mr ? "१-क्लिक व्हॉट्सॲप ऑर्डर" : "1-Click WhatsApp Order"}</span>
+            <span>{inquiry ? askLabel : mr ? "१-क्लिक व्हॉट्सॲप ऑर्डर" : "1-Click WhatsApp Order"}</span>
           </a>
         </div>
       </div>

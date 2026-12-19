@@ -6,7 +6,7 @@ import { stories } from "./heritage/stories";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!siteOrigin) return [];
-  const paths = ["/","/shop","/story","/heritage","/gallery","/farming","/contact","/mango-experience",
+  const paths = ["/","/shop","/kaju","/story","/heritage","/gallery","/farming","/contact","/mango-experience",
     ...stories.map(s=>"/heritage/"+s.slug), ...(await getProducts()).map(p=>"/product/"+p.slug)];
   return paths.map(path=>({url:new URL(path,siteOrigin).href}));
 }

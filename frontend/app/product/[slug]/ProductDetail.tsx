@@ -1,4 +1,5 @@
 "use client";
+import { useMangoWeight } from "@/components/MangoWeight";
 
 import { useState } from "react";
 import { useStore } from "@/components/StoreProvider";
@@ -14,69 +15,25 @@ export default function ProductDetail({ p }: { p: any }) {
   const isMr = s.lang === "mr";
 
   const cover = varietyImage(p) || p.image_url;
-  const photos = Array.from(new Set<string>([cover, ...(p.images || [])].filter(Boolean)));
+  const packing = p.slug === "devgad-hapus-alphonso" ? ["/images/gallery-edited/season-5-800.webp"] : [];
+  const photos = Array.from(new Set<string>([cover, ...packing, ...(p.images || [])].filter(Boolean)));
 
-  // Units
-  const availableUnits: string[] =
-    Array.isArray(p.available_units) && p.available_units.length > 0
-      ? p.available_units
-      : ["box", "dozen", "grams", "kg"];
-
-  const [selectedUnit, setSelectedUnit] = useState<string>(availableUnits[0] || "box");
   const [added, setAdded] = useState(false);
+  const {selector, inquiry, askLabel, unit, currentPrice, currentUnitLabel, orderLabel, fruitRange} = useMangoWeight(p, isMr);
 
-  const basePrice = Number(p.price) || 2400;
-  const weightKg = Number(p.weight_kg) || 5;
-
-  const getUnitPrice = (unit: string): number => {
-    if (p.unit_prices && typeof p.unit_prices[unit] === "number" && p.unit_prices[unit] > 0) {
-      return p.unit_prices[unit];
-    }
-    switch (unit) {
-      case "dozen":
-        return Math.round(basePrice * 0.6);
-      case "grams":
-      case "500g":
-        return Math.round((basePrice / weightKg) * 0.5);
-      case "kg":
-      case "1kg":
-        return Math.round(basePrice / weightKg);
-      case "box":
-      default:
-        return basePrice;
-    }
-  };
-
-  const getUnitLabel = (unit: string): string => {
-    switch (unit) {
-      case "dozen":
-        return isMr ? "१ डझन (12 नग)" : "1 Dozen (12 mangoes)";
-      case "grams":
-      case "500g":
-        return isMr ? "५०० ग्रॅम (Grams)" : "500 Grams Pack";
-      case "kg":
-      case "1kg":
-        return isMr ? "१ किलो (Kg)" : "1 Kilogram";
-      case "box":
-      default:
-        return isMr ? `${weightKg} किलो पेटी (Box)` : `${weightKg}kg Box`;
-    }
-  };
-
-  const currentPrice = getUnitPrice(selectedUnit);
-  const currentUnitLabel = getUnitLabel(selectedUnit);
-
+  const priceText = inquiry ? (isMr ? "दर विचारा" : "Ask for price") : "₹" + currentPrice.toLocaleString("en-IN");
   const handleAddToCart = () => {
-    s.add(p, selectedUnit, currentPrice, currentUnitLabel);
+    if (inquiry || p.stock_quantity <= 0) return;
+    s.add({...p, fruitRange}, unit, currentPrice, orderLabel);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(inquiry || (
     isMr
-      ? `नमस्कार! मला शिवसमर्थ देवगड बागेतून "${p.name_mr || p.name}" - ${currentUnitLabel} (दर: ₹${currentPrice.toLocaleString("en-IN")}) थेट व्हॉट्सॲपवर १-क्लिक ऑर्डर करायचे आहे. कृपया बँक / UPI तपशील पाठवा.`
-      : `Hello! I would like to order "${p.name}" - ${currentUnitLabel} (₹${currentPrice.toLocaleString("en-IN")}) direct from Devgad farm. Please share payment details.`
-  )}`;
+      ? `नमस्कार! मला शिवसमर्थ देवगड बागेतून "${p.name_mr || p.name}" - ${orderLabel} (दर: ₹${currentPrice.toLocaleString("en-IN")}) थेट व्हॉट्सॲपवर १-क्लिक ऑर्डर करायचे आहे. कृपया बँक / UPI तपशील पाठवा.`
+      : `Hello! I would like to order "${p.name}" - ${orderLabel} (₹${currentPrice.toLocaleString("en-IN")}) direct from Devgad farm. Please share payment details.`
+  ))}`;
 
   return (
     <main className="container section" style={{ paddingBottom: 60, maxWidth: 1100 }}>
@@ -144,65 +101,11 @@ export default function ProductDetail({ p }: { p: any }) {
             </span>
           </div>
 
-          {/* UNIT SELECTION OPTION (Dozen, Grams, Box, Kg) */}
-          <div
-            style={{
-              background: "#faf6ed",
-              border: "1px solid #e8dbca",
-              borderRadius: 16,
-              padding: "16px 18px",
-              marginBottom: 20,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--green)", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                {isMr ? "प्रमाण / एकक निवडा (Select Unit):" : "Select Unit / Quantity Type:"}
-              </span>
-              <span style={{ fontSize: 13, fontWeight: 800, color: "var(--gold-text)" }}>{currentUnitLabel}</span>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(75px, 1fr))", gap: 8 }}>
-              {availableUnits.map((u) => {
-                const isActive = selectedUnit === u;
-                const priceForUnit = getUnitPrice(u);
-                const title =
-                  u === "dozen"
-                    ? (isMr ? "डझन" : "Dozen")
-                    : u === "grams" || u === "500g"
-                    ? (isMr ? "५०० ग्रॅम" : "500g")
-                    : u === "kg" || u === "1kg"
-                    ? (isMr ? "१ किलो" : "1 Kg")
-                    : (isMr ? "पेटी (Box)" : "Box");
-
-                return (
-                  <button
-                    key={u}
-                    onClick={() => setSelectedUnit(u)}
-                    style={{
-                      padding: "10px 8px",
-                      borderRadius: 10,
-                      border: "1.5px solid",
-                      borderColor: isActive ? "var(--green)" : "#e0d4c1",
-                      background: isActive ? "var(--green)" : "#fff",
-                      color: isActive ? "#fff" : "var(--text)",
-                      cursor: "pointer",
-                      textAlign: "center",
-                      transition: "all 0.15s ease",
-                    }}
-                  >
-                    <div style={{ fontSize: 13, fontWeight: 700 }}>{title}</div>
-                    <div style={{ fontSize: 11, opacity: isActive ? 0.9 : 0.7, marginTop: 2 }}>
-                      ₹{priceForUnit.toLocaleString("en-IN")}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {selector}
 
           <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 18 }}>
-            <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 34, fontWeight: 800, color: "var(--green)" }}>
-              ₹{currentPrice.toLocaleString("en-IN")}
+            <span style={{ fontFamily: "'Playfair Display', serif", fontSize: inquiry ? 20 : 34, fontWeight: 800, color: "var(--green)" }}>
+              {priceText}
             </span>
             <span style={{ fontSize: 14, color: "var(--muted)", fontWeight: 600 }}>/ {currentUnitLabel}</span>
           </div>
@@ -223,11 +126,11 @@ export default function ProductDetail({ p }: { p: any }) {
           <div className="actions" style={{ gap: 14, display: "flex", flexWrap: "wrap" }}>
             <button
               className="btn gold" data-added={added}
-              disabled={p.stock_quantity <= 0} onClick={handleAddToCart}
+              disabled={!!inquiry || p.stock_quantity <= 0} onClick={handleAddToCart}
               style={{ padding: "14px 28px", fontSize: 15, display: "inline-flex", alignItems: "center", gap: 8 }}
             >
               {added ? <Check size={18} /> : <ShoppingCart size={18} />}
-              <span>{added ? (isMr ? "जोडले! ✓" : "Added! ✓") : (isMr ? `कार्टमध्ये जोडा (${currentUnitLabel})` : `Add to Cart (${currentUnitLabel})`)}</span>
+              <span>{added ? (isMr ? "जोडले! ✓" : "Added! ✓") : (isMr ? `कार्टमध्ये जोडा` : `Add to Cart`)}</span>
             </button>
 
             <a
@@ -249,7 +152,7 @@ export default function ProductDetail({ p }: { p: any }) {
               }}
             >
               <span>💬</span>
-              <span>{isMr ? "व्हॉट्सॲपवर १-क्लिक ऑर्डर" : "1-Click WhatsApp Order"}</span>
+              <span>{inquiry ? askLabel : isMr ? "व्हॉट्सॲपवर १-क्लिक ऑर्डर" : "1-Click WhatsApp Order"}</span>
             </a>
           </div>
         </div>

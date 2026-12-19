@@ -23,7 +23,7 @@
 - **Gift a Peti Mode on Checkout:** Send custom greeting postcards inside the mango box with options to hide invoice pricing.
 - **Live Customer Order Tracking (`/track-order`):** 4-step live visual progress tracker (Order Confirmed → Straw Ripening → Packed & Dispatched → Delivered).
 
-### 2. Confidential Admin Dashboard (`/admin-dashboard`)
+### 2. Confidential Admin Dashboard (`/admin`)
 - **Encrypted Security Gate:** Protected with username/password authentication; no confidential revenue or customer data is exposed without authorized login.
 - **Business KPI Cards:** Real-time Total Revenue, Total Orders, Active Catalog, and Customer Enquiries.
 - **Revenue Analytics & Charts:** Daily revenue bar chart and order volume trendline with 7D, 30D, 90D, and 1Y filters.
@@ -43,7 +43,7 @@
 
 - **Frontend:** Next.js 14 (App Router), TypeScript, React, Lucide Icons, Canvas API, CSS Variables.
 - **Backend:** Django 5, Django REST Framework, SQLite (Local Dev) / PostgreSQL (Production Ready).
-- **Authentication:** Django Authentication + Cryptographically signed tokens.
+- **Authentication:** Django authentication with server-side sessions and CSRF protection.
 - **Contact Channels:** WhatsApp Direct API, Email, Phone Integration.
 
 ---
@@ -88,14 +88,9 @@ npm run start
 
 ---
 
-## 🔐 Admin Portal Credentials
+## Private portal
 
-- **URL:** [http://localhost:3000/admin-dashboard](http://localhost:3000/admin-dashboard)
-- **Username:** `admin`
-- **Password:** `admin123`
-- **Django Admin (Advanced Model Control):** `http://localhost:8000/admin/`
-
----
+Sign in at [Admin](http://localhost:3000/admin) with your Django superuser account. See [portal setup](qa-report/portal/README.md).
 
 ## 📂 Project Structure
 
@@ -103,7 +98,7 @@ npm run start
 ├── backend/
 │   ├── config/              # Django settings & URL routing
 │   ├── store/               # Store app: models, views, serializers, APIs
-│   ├── db.sqlite3           # Pre-seeded database with products, orders & admin
+│   ├── db.sqlite3           # Local development database
 │   └── requirements.txt
 ├── frontend/
 │   ├── app/                 # Next.js App Router (pages: /, /shop, /checkout, /track-order, etc.)
@@ -130,4 +125,4 @@ In the Meta app connected to this WhatsApp Business Account, register the full H
 
 ### Set up the hosted storefront administrator
 
-From the repository root, run `backend/.venv/bin/python backend/setup_admin.py` with the backend dependencies installed. Paste the hosted database's **external PostgreSQL URL** at the hidden prompt. Enter the admin username, then follow Django's prompts. A new username creates an administrator. An existing active administrator can have their password reset. Use the same username at `/admin-dashboard`. Run this from a computer allowed to connect to the hosted database. The command uses TLS and writes directly to Django's database.
+From the repository root, run `backend/.venv/bin/python backend/setup_admin.py` with the backend dependencies installed. Paste the hosted database's **external PostgreSQL URL** at the hidden prompt. Enter the admin username, then follow Django's prompts. A new username creates an administrator. An existing active administrator can have their password reset. Use the same username at `/admin`. Run this from a computer allowed to connect to the hosted database. The command uses TLS and writes directly to Django's database.

@@ -1,5 +1,7 @@
 "use client";
+import { SeasonFilm } from "@/components/SeasonMedia";
 
+import { OrchardStory } from "@/components/OrchardStory";
 import Link from "next/link";
 import { ArrowRight, Leaf, MapPin, Award, CheckCircle2, ShieldCheck, Heart } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
@@ -19,7 +21,7 @@ export default function StoryPage() {
           <div className="founder-photo-wrapper">
             <img src="/images/founder.jpg" alt="Founder of Shiv Samarth Hapus" />
           </div>
-          <div style={{ textAlign: "center", marginTop: 14 }}>
+          <div style={{ textAlign: "center", marginTop: 14 }}><div className="founder-name">MR. RAHULE RAMCHANDRA SHEWALE</div>
             <h3 style={{ margin: "0 0 4px", fontSize: 20, fontFamily: "'Playfair Display', serif" }}>
               {t.founder.founderTitle}
             </h3>
@@ -86,18 +88,7 @@ export default function StoryPage() {
             <p>{t.founder.p2}</p>
             <p>{t.founder.p3}</p>
 
-            <div style={{ margin: "28px 0" }}>
-              <img
-                src="/images/founder-orchard.jpg"
-                alt="Founder inspecting mangoes on tree"
-                style={{ width: "100%", height: 320, objectFit: "contain", borderRadius: 18 }}
-              />
-              <span style={{ display: "block", fontSize: 12, color: "var(--muted)", marginTop: 6, fontStyle: "italic" }}>
-                {isMr
-                  ? "नारिंग्रे येथील बागेत उत्तम कलमांवरील आंब्यांची स्वतः पाहणी करताना संस्थापक."
-                  : "Founder inspecting healthy Alphonso fruit clusters on 20-acre orchard in Naringre."}
-              </span>
-            </div>
+            <SeasonFilm clip="walk" mr={isMr} />
 
             <h3 className="serif" style={{ fontSize: 24, color: "var(--green)", margin: "24px 0 12px" }}>
               {isMr ? "पुणे ते देवगड – ३७५ किमीचा ध्यास" : "Pune to Devgad – A 375 km Calling"}
@@ -135,6 +126,7 @@ export default function StoryPage() {
           </div>
         </div>
       </div>
+      <OrchardStory mr={isMr}/>
     </main>
   );
 }

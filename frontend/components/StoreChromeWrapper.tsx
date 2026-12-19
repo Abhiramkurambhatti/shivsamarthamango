@@ -11,7 +11,7 @@ export function StoreChromeWrapper({
   const pathname = usePathname();
   const isExcluded =
     pathname === "/mango-experience" ||
-    pathname?.startsWith("/admin-dashboard");
+    pathname === "/admin" || pathname === "/admin-dashboard";
 
   if (isExcluded) {
     return <>{children}</>;
