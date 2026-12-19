@@ -1,6 +1,7 @@
 "use client";
 import { seasonPhotos, photoSources, SeasonFilm } from "@/components/SeasonMedia";
 
+import { WhatsAppFloat } from "@/components/SiteChrome";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
@@ -82,6 +83,7 @@ export default function GalleryPage() {
         onClick={() => setCategory(key)}>{mr ? marathi : en}</button>)}
       <span className={styles.count} role="status">{visible.length} {mr ? "छायाचित्रे" : "photographs"}</span>
     </div>
+    <div className={styles.contact}><WhatsAppFloat /></div>
     {categories.slice(1).map(([key, en, marathi]) => {
       const group = visible.filter(photo => photo.category === key && (category !== "all" || photo !== featured));
       if (!group.length) return null;

@@ -71,3 +71,11 @@
   .tile:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #10231c1c; }
 }
 @keyframes reveal { from { opacity: .35; } to { opacity: 1; } }
+
+/* Keep contact available without covering photos or the expand controls. */
+.contact { display: none; }
+@media (max-width: 900px) {
+  :global([data-store-route="gallery"]):has(.page) ~ :global(.whatsapp) { display: none !important; }
+  .contact { display: flex; justify-content: center; }
+  .contact :global(.whatsapp) { position: static; z-index: auto; }
+}
