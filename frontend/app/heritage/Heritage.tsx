@@ -12,7 +12,7 @@ import s from "./heritage.module.css";
 const captions: Record<string, string[]> = {
   coast: ["Chivla Beach, Malvan", "चिवला किनारा, मालवण"],
   forts: ["Vijaydurg Fort seen across the water", "समुद्राकडून दिसणारा विजयदुर्ग"],
-  homes: ["The tiled roof and shaded veranda of Tilak’s birthplace, Ratnagiri", "रत्नागिरीतील टिळक जन्मस्थानाचे कौलारू छप्पर आणि ओसरी"],
+  homes: ["The tiled roof and shaded veranda of Tilak’s birthplace", "टिळक जन्मस्थानाचे कौलारू छप्पर आणि ओसरी"],
   food: ["A fish thali served in Malvan", "मालवणमधील मासळीची थाळी"],
   folk: ["A Dashavatari play at a temple fair", "जत्रेतील दशावतारी नाट्यप्रयोग"],
   temples: ["Kunkeshwar temple, Devgad", "कुणकेश्वर मंदिर, देवगड"],

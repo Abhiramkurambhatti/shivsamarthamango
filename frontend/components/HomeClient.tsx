@@ -1,13 +1,11 @@
 "use client";
 import { seasonPhotos, photoSources, SeasonFilm } from "@/components/SeasonMedia";
 
-import { useState } from "react";
+import { VisitFeature } from "./VisitFeature";
 import { OrchardHighlights } from "@/components/OrchardStory";
 import Link from "next/link";
 import { ArrowRight, Leaf, ShieldCheck, Award, Sprout, MapPin, Sparkles } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
-import VarietyVisual from "./VarietyVisual";
-import ProductCard from "@/components/ProductCard";
 import Hero3DScrollytelling from "./Hero3DScrollytelling";
 import BrandPreloader from "./BrandPreloader";
 import OrchardFilm from "./OrchardFilm";
@@ -20,28 +18,13 @@ import MangoComparison, { type GuideEntry } from "@/components/MangoComparison";
 import CustomerReviews from "@/components/CustomerReviews";
 import { translations, Language } from "@/lib/translations";
 
-export default function HomeClient({ products, packs, guides }: { products: any[]; packs: PetiOption[]; guides: GuideEntry[] }) {
+export default function HomeClient({ packs, guides, unavailable }: { unavailable: boolean; packs: PetiOption[]; guides: GuideEntry[] }) {
   const s = useStore();
   const lang = (s.lang === "mr" ? "mr" : "en") as Language;
   const t = translations[lang];
   const isMr = lang === "mr";
 
-  const [selectedSlug, selectVariety] = useState("payri");
-  const varietyOrder = ["payri", "devgad-hapus-alphonso", "ratna", "kesar-mango"];
-  const varieties = products.slice().sort((a, b) => {
-    const rank = (slug: string) => varietyOrder.includes(slug) ? varietyOrder.indexOf(slug) : varietyOrder.length;
-    return rank(a.slug) - rank(b.slug);
-  });
-  const selected = varieties.find(p => p.slug === selectedSlug) ?? varieties[0];
-
   const dignitariesList = [
-    {
-      img: "/images/trust-shivraj.jpg",
-      width: 1200, height: 1600,
-      name: t.dignitaries.dignitary1Name,
-      role: t.dignitaries.dignitary1Role,
-      desc: t.dignitaries.dignitary1Desc,
-    },
     {
       img: "/images/trust-rijiju.jpg",
       width: 1194, height: 1351,
@@ -77,6 +60,7 @@ export default function HomeClient({ products, packs, guides }: { products: any[
         </ul>
       </div>
 
+      <VisitFeature />
       <section id="founder-story" className="packing-founder" aria-labelledby="founder-heading">
         <div className="container founder-spread">
           <figure>
@@ -98,29 +82,16 @@ export default function HomeClient({ products, packs, guides }: { products: any[
 
       {/* 7. PRODUCTS CATALOG */}
       <section className="section" id="products-catalog">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <div className="eyebrow">{t.products.eyebrow}</div>
-              <h2>{isMr ? "तुमचा आंबा निवडा" : "Choose your mangoes"}</h2>
-              <p>{t.products.lead}</p>
-            </div>
-            <Link className="btn secondary" href="/shop">
-              {t.products.viewAll} <ArrowRight size={16} />
-            </Link>
+        <div className="container harvest-invite">
+          <img src="/images/mango-table-800.jpg" srcSet="/images/mango-table-800.jpg 800w, /images/mango-table-1800.jpg 1800w"
+            sizes="(max-width:760px) 95vw, 560px" loading="lazy" width="800" height="597"
+            alt={isMr ? "ताजे आंबे आणि हापूसच्या फोडी" : "Fresh mangoes and sliced Alphonso on a plate"} />
+          <div>
+            <div className="eyebrow">{t.products.eyebrow}</div>
+            <h2>{isMr ? "बागेतून तुमच्या घरी" : "Mangoes from our orchard"}</h2>
+            <p>{t.products.lead}</p>
+            <Link className="btn primary" href="/shop#harvest-list">{t.products.viewAll} <ArrowRight size={18}/></Link>
           </div>
-
-          <p style={{fontSize:14, marginBottom:16}}>{isMr ? "इतर वाणांची चौकशी करा — तोतापुरी, दशहरी, लंगडा" : "Ask about other varieties — Totapuri, Dasheri and Langra"}</p>
-          <div className="packing-options" role="group" aria-label={isMr ? "आंब्याचे प्रकार" : "Mango varieties"}>
-            {varieties.map(p => (
-              <button type="button" key={p.slug} aria-pressed={selected?.slug === p.slug} onClick={() => selectVariety(p.slug)}>
-                <span className="cultivar-thumb"><VarietyVisual p={p} mr={isMr} /></span>
-                <strong>{isMr ? p.name_mr || p.name : p.name}</strong>
-                {p.available_units?.includes("dozen") && <span>{p.mango_ranges && (isMr ? "सुरुवात " : "From ")}₹{Number(p.unit_prices?.dozen).toLocaleString("en-IN")} / {isMr ? "१२ आंबे" : "12 mangoes"}</span>}
-              </button>
-            ))}
-          </div>
-          {selected && <ProductCard key={selected.slug} p={selected} packingTable />}
         </div>
       </section>
 
@@ -129,6 +100,7 @@ export default function HomeClient({ products, packs, guides }: { products: any[
       {/* 3. INTERACTIVE PETI CUSTOMIZER & UNBOXING SELECTOR */}
       <section id="build-your-peti" tabIndex={-1} className="section" style={{ scrollMarginTop: 85, background: "var(--bg)", paddingTop: 50, paddingBottom: 50 }}>
         <div className="container">
+          {unavailable && <p role="status" className="catalog-retry">{isMr ? "पेट्यांची माहिती लोड झाली नाही." : "We couldn’t load the peti options."} <button onClick={() => window.location.reload()}>{isMr ? "पुन्हा प्रयत्न करा" : "Try again"}</button></p>}
           <PetiCustomizer packs={packs} delivery={<PincodeEstimator />} />
         </div>
       </section>
@@ -142,7 +114,7 @@ export default function HomeClient({ products, packs, guides }: { products: any[
             <p>{t.dignitaries.lead}</p>
           </div>
 
-          <div className="dignitary-grid">
+          <div className="dignitary-grid remaining-guests">
             {dignitariesList.map((d, idx) => (
               <div key={idx} className="dignitary-card">
                 <div className="dignitary-img">
@@ -279,12 +251,15 @@ export default function HomeClient({ products, packs, guides }: { products: any[
                 </Link>
               </div>
             </div>
-            <div className="heritage-image" style={{ position: "relative", overflow: "hidden" }}>
-              <div style={{ position: "absolute", bottom: 12, left: 12, right: 12, background: "rgba(16, 44, 34, 0.88)", backdropFilter: "blur(6px)", padding: "8px 14px", borderRadius: 12, color: "#fff", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "space-between", border: "1px solid rgba(255,255,255,0.15)" }}>
-                <span>📍 {isMr ? "नारिंग्रे, देवगड (सिंधुदुर्ग)" : "Naringre, Devgad (Sindhudurg)"}</span>
-                <span style={{ color: "#f7d58b", fontWeight: 700 }}>३५०+ वर्षे वारसा</span>
-              </div>
-            </div>
+            <figure className="heritage-image">
+              <img src="/images/konkan/forts-600.webp" srcSet="/images/konkan/forts-600.webp 600w, /images/konkan/forts-1500.webp 1500w"
+                sizes="(max-width:900px) 90vw, 540px" width="600" height="338" loading="lazy"
+                alt={isMr ? "समुद्राकडून दिसणारा विजयदुर्ग" : "Vijaydurg Fort across the water"} />
+              <figcaption>
+                <strong>{isMr ? "विजयदुर्ग, सिंधुदुर्ग" : "Vijaydurg Fort, Sindhudurg"}</strong>
+                <small><a href="https://commons.wikimedia.org/wiki/File:Vijaydurg_Fort.jpg">Karanjmahajan</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -307,9 +282,9 @@ export default function HomeClient({ products, packs, guides }: { products: any[
           <div className="gallery-grid">
             {seasonPhotos.map(photo => (
               <div key={photo.id} className="gallery-card">
-                <img {...photoSources(photo)} className="season-photo" style={{ objectPosition: photo.position }}
+                <img {...photoSources(photo)} className="season-photo" width={photo.width} height={photo.height}
                   sizes={photo.width > photo.height
-                    ? "(max-width: 640px) 125vw, (max-width: 1100px) 62vw, 540px"
+                    ? "(max-width: 640px) 94vw, (max-width: 1100px) 62vw, 540px"
                     : "(max-width: 640px) 94vw, (max-width: 1100px) 46vw, 400px"}
                   alt={isMr ? photo.mr : photo.en} loading="lazy" decoding="async" />
                 <p>{isMr ? photo.mr : photo.en}</p>

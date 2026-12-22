@@ -112,3 +112,24 @@ class PortalTests(APITestCase):
         self.assertEqual(updated.status_code,200,updated.data)
         self.client.cookies["farm_session"]=old
         self.assertEqual(self.client.get("/api/orders/").status_code,403)
+
+    @override_settings(PORTAL_ORIGIN="https://shivsamarthhapus.vercel.app")
+    def test_forgot_password_email(self):
+        self.csrf()
+        path = "/api/admin/forgot/"
+        unknown = self.client.post(path, {"email": "missing@example.org"})
+        self.assertEqual(len(mail.outbox), 0)
+        known = self.client.post(path, {"email": self.owner.email})
+        self.assertEqual(known.status_code, 200)
+        self.assertEqual(unknown.data, known.data)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertEqual(message.to, [self.owner.email])
+        self.assertIn("https://shivsamarthhapus.vercel.app/admin#reset=", message.body)
+        uid, token = message.body.split("#reset=")[1].strip().split(".")
+        self.assertEqual(uid, str(self.owner.pk))
+        self.password = secrets.token_urlsafe(20)
+        payload = dict(uid=uid, token=token, password=self.password)
+        for expected in (200, 400):
+            self.assertEqual(self.client.post("/api/admin/reset/", payload).status_code, expected)
+        self.signin(self.owner)

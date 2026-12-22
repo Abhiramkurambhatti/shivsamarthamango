@@ -37,13 +37,20 @@ export function packLabel(p: Product, unit: string, mr: boolean) {
   return labels[unit] || unit;
 }
 
-export async function getProducts(): Promise<Product[]> {
- try { const r=await fetch(`${API_URL}/products/`,{cache:"no-store"}); if(!r.ok) return []; const d=await r.json(); const products: Product[] = d.results || d;
+export async function loadCatalogue(): Promise<Product[]> {
+ const response = await fetch(`${API_URL}/products/`, {cache:"no-store"});
+ if (!response.ok) throw new Error("Catalogue unavailable");
+ const data = await response.json();
+ const products: Product[] = data.results ?? data;
  return products.filter(p => p.category === "kaju" || packUnits(p).length > 0 ||
    (p.mango_ranges?.some(r => r.active && r.price) && p.available_units?.includes("dozen") && Number(p.unit_prices?.dozen) > 0))
    .map(p => p.mango_ranges ? {...p, description:p.description?.replace(/\d+\s*[–-]\s*\d+ g per mango\.?/i, ""), description_mr:p.description_mr?.replace(/प्रति आंबा \d+[–-]\d+ ग्रॅम\.?/, "")} : p)
    .map(product => /^ratnagiri (hapus|alphonso|mango)$/i.test(product.name.trim())
    ? { ...product, name: /hapus|alphonso/i.test(product.name) ? "Alphonso" : "Mango", name_mr: /hapus|alphonso/i.test(product.name) ? "हापूस" : "आंबा" }
-   : product); } catch { return []; }
+   : product);
+}
+
+export function getProducts() {
+  return loadCatalogue().catch(() => []);
 }
 import { API_URL } from "./config";

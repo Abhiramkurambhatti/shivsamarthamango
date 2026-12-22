@@ -19,3 +19,23 @@ export const visits = [
   { en: "A pair of gift boxes", mr: "हापूसच्या दोन पेट्या", ids: [31] },
   { en: "Tasting together", mr: "एकत्र आस्वाद", ids: [23] },
 ];
+
+// The keys refer to the numbered visits on the farm's photo sheet.
+const rijiju = ["Kiren Rijiju","किरेन रिजिजू","Union Minister of Parliamentary Affairs, India","केंद्रीय संसदीय कार्यमंत्री"];
+const kulkarni = ["Medha Kulkarni","मेधा कुलकर्णी","Member of Rajya Sabha","राज्यसभा सदस्य"];
+export const chouhan = ["Shri Shivraj Singh Chouhan","श्री. शिवराज सिंह चौहान","Union Minister of Agriculture and Farmers Welfare, India","केंद्रीय कृषी आणि शेतकरी कल्याण मंत्री"];
+const guests: Record<number,string[]> = {
+  1: rijiju, 2: rijiju, 3: chouhan,
+  4: ["Murlidhar Mohol","मुरलीधर मोहोळ","Union Minister of State for Civil Aviation, India","केंद्रीय नागरी विमान वाहतूक राज्यमंत्री"],
+  5: ["Nitin Gadkari","नितीन गडकरी","Union Minister of Road Transport and Highways, India","केंद्रीय रस्ते वाहतूक आणि महामार्ग मंत्री"],
+  6: ["Devendra Fadnavis","देवेंद्र फडणवीस","Chief Minister of Maharashtra","मुख्यमंत्री, महाराष्ट्र"],
+  7: kulkarni, 8: kulkarni,
+  14: ["Amitesh Kumar","अमितेश कुमार","IPS Officer, Commissioner of Police, Pune City","भारतीय पोलीस सेवा, पोलीस आयुक्त, पुणे शहर"],
+  17: ["Dattatray Vithoba Bharne","दत्तात्रय विठोबा भरणे","Minister of Agriculture, Government of Maharashtra","कृषिमंत्री, महाराष्ट्र शासन"],
+};
+export const visitGuests = new Map<string | number,string[]>();
+visits.forEach(({ids}, index) => {
+  const guest = guests[index + 1];
+  if (guest) ids.forEach(id => visitGuests.set(id, guest));
+});
+export const specialVisit = visits[2];

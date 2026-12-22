@@ -11,7 +11,7 @@
 .filters button[aria-pressed=true] { background: var(--green); color: var(--surface); }
 .collection { margin: 42px 0; scroll-margin-top: 100px; }
 .collection h2 { color: var(--green); margin: 0 0 22px; font: 600 clamp(25px,3vw,40px)/1.25 Georgia,serif; }
-.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; column-gap: clamp(14px,2vw,32px); }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: flex-start; column-gap: clamp(14px,2vw,32px); }
 .grid figure { margin: 0 0 24px; break-inside: avoid; display: inline-block; width: 100%; }
 .tile { border-radius: 3px; }
 .tile img { display: block; width: 100%; height: auto; }
@@ -48,7 +48,7 @@
   font: 600 clamp(21px, 2vw, 29px)/1.25 'Playfair Display', Georgia, serif;
 }
 .visit h3 span { font: 600 14px/1.4 system-ui,sans-serif; color: var(--muted); letter-spacing: .08em; }
-.visit .grid { display: flex; align-items: start; }
+.visit .grid { display: flex; align-items: flex-start; }
 .visit[data-count="1"] .grid { display: block; }
 .visit figure { margin: 0; flex-basis: 0; min-width: 0; }
 .visit .tile { border-radius: 8px; }
@@ -78,4 +78,29 @@
   :global([data-store-route="gallery"]):has(.page) ~ :global(.whatsapp) { display: none !important; }
   .contact { display: flex; justify-content: center; }
   .contact :global(.whatsapp) { position: static; z-index: auto; }
+}
+
+.guestName {
+  display: block;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+.grid figcaption:has(.guestName) {
+  font-family: inherit; font-size: 0.9rem; font-weight: 400;
+}
+.grid .guestName { font: 700 1.15rem/1.4 'Playfair Display', Georgia, serif; }
+.visit .grid { gap: 18px; }
+.visit .grid figure {
+  flex: 1 1 0 !important; overflow: hidden; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px #14352409;
+}
+.visit .tile { aspect-ratio: 4/5; border-radius: 0; background: var(--soft); cursor: zoom-in; }
+.visit .tile img { height: 100%; object-fit: contain; }
+.visit .grid figcaption { padding: 16px 18px 20px; border-top: 2px solid #c89a4b; }
+.more { display: inline-block; margin-top: 20px; font-weight: 700; color: var(--green); }
+.toolbar button { flex-shrink: 0; }
+@media(max-width:650px) {
+  .visit .grid figure { flex: none !important; }
+  .viewer img { height: 60dvh; }
 }

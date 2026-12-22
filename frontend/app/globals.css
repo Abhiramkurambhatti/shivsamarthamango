@@ -813,7 +813,6 @@ button {
 .heritage-image {
   border-radius: 20px;
   min-height: 280px;
-  background: url('/images/founder-orchard.jpg') center/cover;
   border: 2px solid rgba(255,255,255,0.15);
 }
 
@@ -1632,11 +1631,11 @@ html[data-brand-intro="playing"] { overflow: hidden; }
   .order-desk { grid-template-columns:1fr; }
   .desk-photo { height:clamp(150px,45vw,240px); }
 }
-.ratnagiri-guide { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; margin:24px 0; background:var(--bg); border-radius:12px; overflow:hidden; }
-.ratnagiri-guide img { display:block; width:100%; }
-.ratnagiri-guide figcaption { padding:clamp(18px,3vw,42px); }
-.ratnagiri-guide h3 { font-size:clamp(24px,3vw,40px); margin:0; }
-@media(max-width:650px) { .ratnagiri-guide { grid-template-columns:1fr; } }
+.mango-guide { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; margin:24px 0; background:var(--bg); border-radius:12px; overflow:hidden; }
+.mango-guide img { display:block; width:100%; }
+.mango-guide figcaption { padding:clamp(18px,3vw,42px); }
+.mango-guide h3 { font-size:clamp(24px,3vw,40px); margin:0; }
+@media(max-width:650px) { .mango-guide { grid-template-columns:1fr; } }
 
 .basket-trigger,.editor-list{display:flex;align-items:center;gap:.5rem}
 .basket-panel{position:fixed;inset:0 0 0 auto;margin:0;border:0;padding:0;width:min(26rem,100%);max-width:100%;height:100dvh;max-height:100dvh;background:var(--paper,#fffaf2);color:var(--ink,#20362b)}
@@ -1838,4 +1837,23 @@ html:not([data-theme=dark]) .header-wordmark { filter:drop-shadow(0 0 1px #18392
 .season-film { margin: clamp(24px, 4vw, 48px) auto; width: 100%; }
 .season-film video { display: block; width: 100%; height: auto; border-radius: 18px; background: #132719; }
 .season-film figcaption { text-align: center; margin-top: 10px; color: var(--green); font-weight: 600; }
-.gallery-card img.season-photo { object-fit: cover; height: auto; aspect-ratio: 1; }
+@media(min-width: 1101px) {
+  .dignitary-grid.remaining-guests { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+
+.harvest-invite { display:grid; grid-template-columns: 1fr 1fr; align-items:center; overflow:hidden; background:var(--surface); border:1px solid var(--line); border-radius:24px; box-shadow:0 12px 36px #4933160a; }
+.harvest-invite img,.heritage-image img,.gallery-card img.season-photo { width:100%; height:auto; object-fit:contain; display:block; }
+.harvest-invite > div { padding:clamp(22px,4vw,58px); }
+.harvest-invite h2 { font-size:clamp(30px,3.5vw,52px); line-height:1.14; text-wrap:balance; margin:12px 0; color:var(--green); }
+.harvest-invite p { color:var(--muted); line-height:1.65; margin:0 0 24px; }
+.heritage .heritage-image { margin:0; min-height:0 !important; overflow:hidden; background:#103225; }
+.heritage-image figcaption { padding:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; color:#fff2cd; }
+.heritage-image small { font-size:12px; }
+.heritage-image a { text-decoration:underline; }
+.gallery-grid { align-items:start; }
+.gallery-card img.season-photo { filter:brightness(1.02) contrast(1.025) saturate(.98); }
+.season-film video { filter:brightness(1.035) contrast(1.025); }
+.catalog-retry { padding:18px; background:var(--soft); border-radius:12px; }
+.catalog-retry button { background:none; border:0; color:var(--green); text-decoration:underline; font-weight:bold; cursor:pointer; }
+#harvest-list { scroll-margin-top:94px; }
+@media(max-width:760px) { .harvest-invite { grid-template-columns:1fr; } }

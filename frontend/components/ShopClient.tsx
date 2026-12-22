@@ -11,7 +11,7 @@ import VarietyVisual from "./VarietyVisual";
 import { packUnits, packLabel, type Product } from "@/lib/products";
 import { BUSINESS_PHONE } from "@/lib/config";
 
-export default function ShopClient({ products }: { products: Product[] }) {
+export default function ShopClient({ products, unavailable }: { products: Product[]; unavailable: boolean }) {
   const mr = useStore().lang === "mr";
   const [slug, setSlug] = useState("");
   const selected = products.find(p => p.slug === slug) || products[0];
@@ -34,7 +34,7 @@ export default function ShopClient({ products }: { products: Product[] }) {
           <small className={styles.stock}>{p.stock_quantity > 0 ? (mr ? "उपलब्ध" : "In stock") : (mr ? "उपलब्धता विचारा" : "Enquire about availability")}</small>
         </button>})}
       </div>
-      {selected ? <ProductCard key={selected.slug} p={selected} orderDesk /> : <p>{mr ? "सध्या वाण उपलब्ध नाहीत." : "No varieties are currently listed."}</p>}
+      {selected ? <ProductCard key={selected.slug} p={selected} orderDesk /> : unavailable ? <p className="catalog-retry" role="status">{mr ? "आंब्यांची माहिती लोड झाली नाही." : "We couldn’t load the mango varieties."} <button onClick={() => window.location.reload()}>{mr ? "पुन्हा प्रयत्न करा" : "Try again"}</button></p> : <p>{mr ? "सध्या वाण उपलब्ध नाहीत." : "No varieties are currently listed."}</p>}
       <details className="shop-delivery"><summary>{mr ? "माझ्या पिनकोडवर डिलिव्हरी मिळेल का?" : "Can you deliver to my PIN code?"}</summary><PincodeEstimator /></details>
     </section>
     <footer className={styles.close}>

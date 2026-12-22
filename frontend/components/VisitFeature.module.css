@@ -1,0 +1,26 @@
+.feature { background: linear-gradient(115deg,var(--soft),var(--surface) 65%); padding: clamp(46px,6vw,96px) 0; border-block: 1px solid var(--line); }
+.inner { display:grid; width:min(88%,1120px); margin:auto; grid-template-columns: minmax(0, .92fr) minmax(0,1.1fr); align-items:center; gap:clamp(36px,7vw,110px); }
+.inner figure { margin:0; position:relative; isolation:isolate; }
+.inner figure::before { content:""; position:absolute; inset:14px 14px -14px -14px; border:1px solid #bf9140; border-radius: 90px 8px 8px; z-index:-1; }
+.inner img { display:block; width:100%; height:auto; border-radius:80px 8px 8px; box-shadow:0 15px 32px #172b2020; }
+.kicker { display:flex; align-items:center; gap:12px; text-transform:uppercase; font:700 .78rem/1.6 system-ui,sans-serif; letter-spacing:.12em; color:var(--green); }
+.kicker::before { content:""; width:40px; height:2px; background:#be8a32; }
+.inner :is(h1,h2) { font:600 clamp(2rem,4vw,3.9rem)/1.14 'Playfair Display',Georgia,serif; color:var(--green); margin:18px 0 26px; text-wrap:balance; }
+.byline { padding-left:16px; border-left:3px solid #cd9c4a; line-height:1.55; color:var(--muted); font-size:.95rem; }
+.byline strong { display:block; color:var(--green); font-size:1.13rem; }
+.inner p { line-height:1.75; margin:24px 0; }
+.inner a { display:inline-flex; gap:12px; align-items:center; color:var(--green); font-weight:700; padding-block:10px; border-bottom:2px solid #cd9c4a; }
+.inner svg { flex:none; }
+@media(max-width:760px) { .inner { grid-template-columns:1fr; gap:46px; } .inner figure { width:min(95%,420px); margin:auto; } }
+@media(prefers-reduced-motion:no-preference) {
+  .inner img,.inner svg { transition:transform .4s ease; }
+  .inner figure:hover img { transform:translateY(-5px); }
+  .inner a:hover svg { transform:translateX(5px); }
+  @supports (animation-timeline:view()) {
+    .inner { animation:enter linear both; animation-timeline:view(); animation-range:entry 0% entry 35%; }
+  }
+}
+@keyframes enter { from { opacity:.4; transform:translateY(18px); } to {opacity:1;transform:none;} }
+.story { width:min(88%,760px); margin:clamp(48px,6vw,86px) auto; line-height:1.8; font-size:1.1rem; }
+.story h2 { margin:32px 0 12px; color:var(--green); font:600 clamp(1.8rem,3vw,2.6rem)/1.25 'Playfair Display',Georgia,serif; }
+.story p { margin:0 0 24px; }
